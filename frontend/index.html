@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Farming Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════
+   DESIGN: Organic Earthy Dark — deep soil greens,
+   harvest gold accents, warm cream text.
+   Lora serif display + Outfit clean body.
+   ══════════════════════════════════════ */
+:root{
+  --bg:        #06120a;
+  --bg2:       #0b1e10;
+  --card:      #0e2414;
+  --card2:     #122a18;
+  --border:    rgba(80,185,100,.14);
+  --border2:   rgba(80,185,100,.25);
+  --green:     #28a745;
+  --green2:    #52c96e;
+  --glow:      #a8f5bc;
+  --gold:      #c9912a;
+  --gold2:     #f0b84a;
+  --amber:     #e07b2a;
+  --cream:     #eee8d5;
+  --muted:     #6b9a76;
+  --dim:       #b8c4b0;
+  --red:       #e05555;
+  --blue:      #4a9eff;
+  --r:         13px;
+  --rsm:       8px;
+  --shadow:    0 12px 40px rgba(0,0,0,.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--cream);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 10% 0%, rgba(40,167,69,.09) 0,transparent 60%),
+             radial-gradient(ellipse 50% 70% at 90% 100%,rgba(201,145,42,.06) 0,transparent 60%);
+  pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:3px}
+
+/* ── UTILS ── */
+.hidden{display:none!important}
+.show{display:block!important}
+.flex{display:flex;align-items:center}
+.flex-sb{display:flex;align-items:center;justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+.mb{margin-bottom:18px}
+.mt{margin-top:16px}
+
+/* ── AUTH ── */
+#auth-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:900;padding:16px;background:var(--bg)}
+.auth-box{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:40px 38px;width:100%;max-width:480px;position:relative;z-index:1;box-shadow:var(--shadow)}
+.auth-box::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--green2),transparent)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-icon{font-size:52px;display:block;margin-bottom:10px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.auth-logo h1{font-family:'Lora',serif;font-size:24px;color:var(--cream);margin-bottom:4px}
+.auth-logo p{font-size:11px;color:var(--green2);letter-spacing:2.5px;text-transform:uppercase;font-weight:600}
+.auth-tabs{display:flex;background:rgba(255,255,255,.04);border-radius:9px;padding:4px;margin-bottom:24px;gap:3px}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s}
+.auth-tab.on{background:linear-gradient(135deg,var(--green),#1e7e34);color:#fff}
+.auth-form{display:none}.auth-form.on{display:block}
+
+/* ── FORM ELEMENTS ── */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+input.fi,select.fi,textarea.fi{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 13px;color:var(--cream);font-family:'Outfit',sans-serif;font-size:13px;outline:none;transition:border-color .2s,background .2s}
+input.fi:focus,select.fi:focus,textarea.fi:focus{border-color:var(--border2);background:rgba(255,255,255,.07)}
+select.fi option{background:#0e2414}
+textarea.fi{resize:vertical;min-height:75px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.err-msg{color:var(--red);font-size:11.5px;margin-top:8px;display:none}
+.err-msg.on{display:block}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;border:none;outline:none;letter-spacing:.2px}
+.btn-g{background:linear-gradient(135deg,var(--green),#1e8e34);color:#fff}
+.btn-g:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 22px rgba(40,167,69,.35)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a0e00}
+.btn-gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 22px rgba(201,145,42,.35)}
+.btn-out{background:transparent;border:1px solid var(--border);color:var(--cream)}
+.btn-out:hover{background:rgba(80,185,100,.08);border-color:var(--border2)}
+.btn-red{background:rgba(224,85,85,.15);border:1px solid rgba(224,85,85,.3);color:var(--red)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* ── SIDEBAR ── */
+#app{display:none}.app-show{display:flex!important}
+.sidebar{width:252px;background:linear-gradient(180deg,var(--card) 0%,var(--bg) 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:80;transition:transform .3s}
+.sb-brand{padding:22px 18px 16px;border-bottom:1px solid var(--border)}
+.sb-brand-row{display:flex;align-items:center;gap:11px}
+.sb-icon{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sb-brand-text{font-family:'Lora',serif;font-size:15.5px;color:var(--cream);line-height:1.2}
+.sb-brand-text small{display:block;font-family:'Outfit',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green2);margin-top:2px}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 9px}
+.sb-sec{font-size:9px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:rgba(107,154,118,.5);padding:14px 10px 5px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rsm);cursor:pointer;transition:all .18s;color:var(--muted);font-size:12.5px;font-weight:500;margin-bottom:1px;border:1px solid transparent;position:relative;user-select:none}
+.ni:hover{background:rgba(40,167,69,.09);color:var(--cream);border-color:var(--border)}
+.ni.on{background:linear-gradient(135deg,rgba(40,167,69,.18),rgba(82,201,110,.1));color:var(--glow);border-color:rgba(82,201,110,.28)}
+.ni.on::before{content:'';position:absolute;left:0;top:15%;height:70%;width:3px;background:var(--green2);border-radius:2px}
+.ni-ico{font-size:15px;width:19px;text-align:center;flex-shrink:0}
+.sb-foot{padding:13px;border-top:1px solid var(--border)}
+.lang-row{display:flex;gap:4px;margin-bottom:10px}
+.lb{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:10.5px;font-family:'Outfit',sans-serif;cursor:pointer;font-weight:700;transition:all .18s}
+.lb.on,.lb:hover{background:rgba(40,167,69,.18);color:var(--glow);border-color:var(--border2)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:9px;background:rgba(255,255,255,.04);border-radius:var(--rsm);cursor:pointer}
+.sb-av{width:33px;height:33px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.sb-uname{font-size:12.5px;font-weight:600;color:var(--cream)}
+.sb-uloc{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* ── MAIN ── */
+.main{margin-left:252px;flex:1;min-height:100vh;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:rgba(6,18,10,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.tb-title{font-family:'Lora',serif;font-size:19px;color:var(--cream)}
+.tb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.tb-right{display:flex;align-items:center;gap:11px}
+.chip{display:flex;align-items:center;gap:7px;padding:7px 13px;background:var(--card);border:1px solid var(--border);border-radius:50px;font-size:11.5px;color:var(--muted)}
+.pw{padding:26px;max-width:1360px}
+.page{display:none}.page.on{display:block;animation:pi .3s ease}
+@keyframes pi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(82,201,110,.2),transparent)}
+.ct{font-size:13px;font-weight:700;color:var(--glow);letter-spacing:.4px;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.cs{font-size:11.5px;color:var(--muted);margin-bottom:17px}
+
+/* ── STATS ── */
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:17px;transition:transform .2s,border-color .2s}
+.sc:hover{transform:translateY(-2px);border-color:var(--border2)}
+.sc-icon{font-size:25px;margin-bottom:9px}
+.sc-val{font-size:24px;font-weight:800;color:var(--cream);line-height:1;font-family:'Lora',serif}
+.sc-lbl{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600}
+.sc-chg{font-size:10.5px;margin-top:6px;font-weight:700}
+.up{color:var(--green2)}.dn{color:var(--red)}
+
+/* ── RESULT BOX ── */
+.rb{background:linear-gradient(135deg,rgba(14,36,20,.95),rgba(18,42,24,.95));border:1px solid rgba(82,201,110,.22);border-radius:var(--r);padding:18px;margin-top:16px;animation:pi .35s ease}
+.rb-hd{font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--green2);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.rb-hd::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(82,201,110,.3),transparent)}
+.rb-body{font-size:13px;line-height:1.82;color:var(--dim)}
+.rb-body h3{color:var(--glow);font-size:14px;margin-bottom:7px;font-family:'Lora',serif}
+.rb-body h4{color:var(--gold2);font-size:13px;margin:12px 0 5px;font-weight:700}
+.rb-body strong{color:var(--green2)}
+.rb-body em{color:var(--gold2)}
+.rb-body ul{padding-left:16px;margin:6px 0}
+.rb-body li{margin-bottom:4px}
+.rb-body p{margin-bottom:8px}
+.rb-body .tag-inline{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10.5px;font-weight:700;margin:2px 3px}
+.tg{background:rgba(82,201,110,.13);color:var(--green2);border:1px solid rgba(82,201,110,.25)}
+.ty{background:rgba(240,184,74,.13);color:var(--gold2);border:1px solid rgba(240,184,74,.25)}
+.tr{background:rgba(224,85,85,.12);color:var(--red);border:1px solid rgba(224,85,85,.22)}
+
+/* ── NUTRIENT BARS ── */
+.nb{margin-bottom:12px}
+.nb-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.nb-track{height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.nb-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.nc{background:linear-gradient(90deg,#4a9eff,#7bc4ff)}
+.pc{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.kc{background:linear-gradient(90deg,var(--amber),#ffaa7a)}
+.phc{background:linear-gradient(90deg,var(--green),var(--green2))}
+
+/* ── CROP CARDS ── */
+.crop-res-card{background:var(--card2);border:1px solid var(--border);border-radius:var(--rsm);padding:14px 16px;display:flex;align-items:center;gap:13px;margin-bottom:9px;transition:border-color .2s}
+.crop-res-card:hover{border-color:var(--border2)}
+.crk{width:33px;height:33px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0}
+.cri{flex:1}
+.crn{font-size:14px;font-weight:700;color:var(--cream);font-family:'Lora',serif}
+.crd{font-size:11.5px;color:var(--muted);margin-top:3px}
+.crs{text-align:right}
+.crpct{font-size:17px;font-weight:800;color:var(--green2);font-family:'JetBrains Mono',monospace}
+.crbar{width:52px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:5px;overflow:hidden}
+.crfill{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:3px;transition:width 1s ease}
+
+/* ── MARKET TABLE ── */
+.mt-wrap{overflow-x:auto}
+.mkt{width:100%;border-collapse:collapse;font-size:12.5px}
+.mkt th{padding:9px 13px;text-align:left;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.mkt td{padding:11px 13px;border-bottom:1px solid rgba(80,185,100,.05)}
+.mkt tr:hover td{background:rgba(80,185,100,.04)}
+.pup{color:var(--green2);font-weight:700}.pdn{color:var(--red);font-weight:700}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700}
+.bg{background:rgba(82,201,110,.13);color:var(--green2)}
+.by{background:rgba(240,184,74,.13);color:var(--gold2)}
+.br{background:rgba(224,85,85,.12);color:var(--red)}
+
+/* ── CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;height:490px;background:rgba(6,18,10,.6);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.chat-msgs{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:80%;padding:11px 15px;border-radius:14px;font-size:12.5px;line-height:1.75;animation:pi .28s ease}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--green),#1e7e34);color:#fff;border-bottom-right-radius:3px}
+.msg.bot{align-self:flex-start;background:var(--card2);border:1px solid var(--border);color:var(--dim);border-bottom-left-radius:3px}
+.msg.bot .mf{font-size:9.5px;font-weight:800;color:var(--green2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:5px}
+.chat-in{display:flex;gap:9px;padding:13px 15px;border-top:1px solid var(--border);background:rgba(6,18,10,.5)}
+.chat-inp{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--rsm);padding:9px 13px;color:var(--cream);font-family:'Outfit',sans-serif;font-size:12.5px;outline:none}
+.chat-inp:focus{border-color:var(--border2)}
+
+/* ── VOICE ── */
+.voice-center{text-align:center;padding:28px 0}
+.vbtn{width:108px;height:108px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:42px;cursor:pointer;margin:0 auto 22px;transition:all .3s;position:relative;border:none}
+.vbtn::before{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(82,201,110,.22);animation:pr 2.5s ease infinite}
+.vbtn.active::before{border-color:var(--green2);animation:pr .85s ease infinite}
+.vbtn.active{box-shadow:0 0 46px rgba(40,167,69,.5)}
+@keyframes pr{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.1);opacity:1}}
+.vstatus{font-size:13.5px;color:var(--muted);min-height:22px}
+.vtrans{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--green2);min-height:18px;margin:9px 0}
+.vout{background:rgba(14,36,20,.8);border:1px solid var(--border);border-radius:var(--rsm);padding:13px;margin-top:13px;font-size:13px;color:var(--dim);line-height:1.75;display:none}
+.vout.on{display:block}
+
+/* ── SOIL SCORE ── */
+.soil-score-wrap{text-align:center;padding:18px 0}
+.soil-score-num{font-size:66px;font-weight:900;line-height:1;font-family:'Lora',serif}
+.soil-score-lbl{font-size:12px;color:var(--muted);margin-top:7px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+
+/* ── PROFIT ── */
+.profit-hero{text-align:center;padding:18px 0}
+.profit-num{font-size:50px;font-weight:900;font-family:'Lora',serif;line-height:1}
+.profit-lbl{font-size:12px;color:var(--muted);margin-top:7px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+
+/* ── UPLOAD ── */
+.upload-zone{border:2px dashed rgba(80,185,100,.22);border-radius:var(--r);padding:38px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:rgba(80,185,100,.5);background:rgba(40,167,69,.05)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.leaf-prev{width:100%;max-height:220px;object-fit:contain;border-radius:var(--rsm);margin-top:13px;display:none}
+
+/* ── CHART ── */
+.chart-box{position:relative;height:240px}
+
+/* ── PROFILE ── */
+.prof-hero{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:var(--r);padding:26px;display:flex;align-items:center;gap:20px;margin-bottom:17px}
+.prof-av-big{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;color:#fff;flex-shrink:0;border:3px solid rgba(82,201,110,.2)}
+.prof-name{font-family:'Lora',serif;font-size:20px;color:var(--cream)}
+.prof-email{font-size:12px;color:var(--muted);margin-top:3px}
+.prof-tags{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.info-g{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.ii{background:rgba(14,36,20,.6);border:1px solid var(--border);border-radius:var(--rsm);padding:13px}
+.ii-l{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.ii-v{font-size:13.5px;font-weight:600;color:var(--cream)}
+
+/* ── SPINNER ── */
+.spin-row{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;padding:14px 0}
+.spin{width:17px;height:17px;border:2px solid var(--border);border-top-color:var(--green2);border-radius:50%;animation:s .7s linear infinite;flex-shrink:0}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* ── DIVIDER ── */
+hr.div{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.tm{background:rgba(14,36,20,.96);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 17px;font-size:12.5px;color:var(--cream);box-shadow:0 8px 28px rgba(0,0,0,.5);animation:tin .3s ease;max-width:290px}
+.tm.out{animation:tout .3s ease forwards}
+@keyframes tin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tout{to{opacity:0;transform:translateX(28px)}}
+
+/* ── MOBILE ── */
+.mob-btn{display:none;position:fixed;top:13px;left:13px;z-index:200;width:38px;height:38px;border-radius:8px;background:var(--card);border:1px solid var(--border);cursor:pointer;align-items:center;justify-content:center;font-size:17px}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}.mob-btn{display:flex}
+  .grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}
+  .fg2,.fg3{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}.pw{padding:14px}
+  .auth-box{padding:26px 18px}.fg2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div class="mob-btn" onclick="toggleSb()">&#9776;</div>
+
+<!-- ═══════════ AUTH ═══════════ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <span class="auth-logo-icon">&#127807;</span>
+      <h1 data-t="appName">Smart Farming Assistant</h1>
+      <p data-t="tagline">AI-Powered Agriculture</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab on" onclick="authTab('login')" data-t="login">Login</div>
+      <div class="auth-tab" onclick="authTab('reg')" data-t="register">Register</div>
+    </div>
+    <!-- LOGIN -->
+    <div class="auth-form on" id="f-login">
+      <div class="fg"><label data-t="email">Email</label><input class="fi" id="l-em" type="email" placeholder="farmer@example.com"></div>
+      <div class="fg"><label data-t="password">Password</label><input class="fi" id="l-pw" type="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"></div>
+      <div class="err-msg" id="l-err">Invalid email or password.</div>
+      <button class="btn btn-g btn-full mt" onclick="doLogin()">&#128273; <span data-t="loginBtn">Login to Dashboard</span></button>
+      <p style="font-size:11px;color:var(--muted);margin-top:11px;text-align:center" data-t="demoHint">Demo: any email + password (min 6 chars)</p>
+    </div>
+    <!-- REGISTER -->
+    <div class="auth-form" id="f-reg">
+      <div class="fg2 mb">
+        <div class="fg" style="margin-bottom:0"><label data-t="name">Full Name</label><input class="fi" id="r-nm" placeholder="Raju Kumar"></div>
+        <div class="fg" style="margin-bottom:0"><label data-t="email">Email</label><input class="fi" id="r-em" type="email" placeholder="raju@farm.in"></div>
+      </div>
+      <div class="fg2 mb">
+        <div class="fg" style="margin-bottom:0"><label data-t="password">Password</label><input class="fi" id="r-pw" type="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"></div>
+        <div class="fg" style="margin-bottom:0"><label data-t="location">Location</label><input class="fi" id="r-lc" placeholder="Hyderabad, Telangana"></div>
+      </div>
+      <div class="fg2 mb">
+        <div class="fg" style="margin-bottom:0"><label data-t="farmSize">Farm Size (acres)</label><input class="fi" id="r-fs" type="number" placeholder="5"></div>
+        <div class="fg" style="margin-bottom:0"><label data-t="soilType">Soil Type</label>
+          <select class="fi" id="r-st">
+            <option value="">Select...</option>
+            <option>Red Loamy</option><option>Black Cotton</option><option>Alluvial</option>
+            <option>Laterite</option><option>Sandy Loam</option><option>Clay</option>
+          </select>
+        </div>
+      </div>
+      <div class="err-msg" id="r-err">Please fill all fields.</div>
+      <button class="btn btn-g btn-full mt" onclick="doReg()">&#127807; <span data-t="registerBtn">Create Farmer Account</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-row">
+        <div class="sb-icon">&#127807;</div>
+        <div class="sb-brand-text">Smart Farm<small data-t="aiAssistant">AI Assistant</small></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec" data-t="overview">Overview</div>
+      <div class="ni on" onclick="nav('dashboard')"><span class="ni-ico">&#127968;</span><span data-t="dashboard">Dashboard</span></div>
+      <div class="sb-sec" data-t="cropMgmt">Crop Management</div>
+      <div class="ni" onclick="nav('crop-rec')"><span class="ni-ico">&#127807;</span><span data-t="cropRec">Crop Recommendation</span></div>
+      <div class="ni" onclick="nav('yield')"><span class="ni-ico">&#128202;</span><span data-t="yieldPred">Yield Prediction</span></div>
+      <div class="ni" onclick="nav('profit')"><span class="ni-ico">&#128176;</span><span data-t="profitPred">Profit Prediction</span></div>
+      <div class="ni" onclick="nav('rotation')"><span class="ni-ico">&#128260;</span><span data-t="cropRotation">Crop Rotation</span></div>
+      <div class="sb-sec" data-t="soilPests">Soil &amp; Pests</div>
+      <div class="ni" onclick="nav('soil')"><span class="ni-ico">&#127811;</span><span data-t="soilHealth">Soil Health</span></div>
+      <div class="ni" onclick="nav('fertilizer')"><span class="ni-ico">&#129514;</span><span data-t="fertRec">Fertilizer Rec.</span></div>
+      <div class="ni" onclick="nav('pest')"><span class="ni-ico">&#128300;</span><span data-t="pestDetect">Pest Detection</span></div>
+      <div class="ni" onclick="nav('pesticide')"><span class="ni-ico">&#128138;</span><span data-t="pesticideRec">Pesticide Rec.</span></div>
+      <div class="sb-sec" data-t="market">Market</div>
+      <div class="ni" onclick="nav('market')"><span class="ni-ico">&#128200;</span><span data-t="marketPrices">Market Prices</span></div>
+      <div class="ni" onclick="nav('mkt-pred')"><span class="ni-ico">&#128302;</span><span data-t="pricePred">Price Prediction</span></div>
+      <div class="sb-sec" data-t="assistants">Assistants</div>
+      <div class="ni" onclick="nav('chatbot')"><span class="ni-ico">&#129302;</span><span data-t="chatbot">AI Chatbot</span></div>
+      <div class="ni" onclick="nav('voice')"><span class="ni-ico">&#127908;</span><span data-t="voiceAssist">Voice Assistant</span></div>
+      <div class="ni" onclick="nav('profile')"><span class="ni-ico">&#128100;</span><span data-t="profile">My Profile</span></div>
+    </nav>
+    <div class="sb-foot">
+      <div class="sb-sec" style="padding-top:0;padding-bottom:7px" data-t="language">Language</div>
+      <div class="lang-row">
+        <button class="lb on" onclick="setLang('en')">EN</button>
+        <button class="lb" onclick="setLang('te')">&#3108;&#3143;</button>
+        <button class="lb" onclick="setLang('hi')">&#2361;&#2367;</button>
+      </div>
+      <div class="sb-user" onclick="nav('profile')">
+        <div class="sb-av" id="sb-av">R</div>
+        <div><div class="sb-uname" id="sb-nm">Farmer</div><div class="sb-uloc" id="sb-lc">&#128205; Location</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="tb-title" id="tb-title">Dashboard</div>
+        <div class="tb-sub" id="tb-sub">Good day, Farmer &#127749;</div>
+      </div>
+      <div class="tb-right">
+        <div class="chip">&#127780;&#65039; <span id="wx-info">28&#176;C &#183; Hyderabad</span></div>
+        <button class="btn btn-out btn-sm" onclick="doLogout()" data-t="logout">&#8592; Logout</button>
+      </div>
+    </div>
+
+    <div class="pw">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page on" id="p-dashboard">
+  <div class="grid4 mb">
+    <div class="sc"><div class="sc-icon">&#127807;</div><div class="sc-val" id="d-acres">5</div><div class="sc-lbl" data-t="farmAcres">Farm Acres</div></div>
+    <div class="sc"><div class="sc-icon">&#127819;</div><div class="sc-val">Rice</div><div class="sc-lbl" data-t="currentCrop">Current Crop</div><div class="sc-chg up">&#9650; Season 2</div></div>
+    <div class="sc"><div class="sc-icon">&#128200;</div><div class="sc-val">&#8377;2.4L</div><div class="sc-lbl" data-t="estProfit">Est. Profit</div><div class="sc-chg up">&#9650; 12%</div></div>
+    <div class="sc"><div class="sc-icon">&#128167;</div><div class="sc-val">72%</div><div class="sc-lbl" data-t="soilMoisture">Soil Moisture</div><div class="sc-chg dn">&#9660; 3%</div></div>
+  </div>
+  <div class="grid2 mb">
+    <div class="card">
+      <div class="ct">&#128200; <span data-t="soilOverview">Soil Health Overview</span></div>
+      <div class="cs" data-t="lastAnalysis">Last analysis: Today</div>
+      <div class="nb"><div class="nb-top"><span>Nitrogen (N)</span><span>65/100</span></div><div class="nb-track"><div class="nb-fill nc" style="width:65%"></div></div></div>
+      <div class="nb"><div class="nb-top"><span>Phosphorus (P)</span><span>72/100</span></div><div class="nb-track"><div class="nb-fill pc" style="width:72%"></div></div></div>
+      <div class="nb"><div class="nb-top"><span>Potassium (K)</span><span>58/100</span></div><div class="nb-track"><div class="nb-fill kc" style="width:58%"></div></div></div>
+      <div class="nb"><div class="nb-top"><span>Soil pH</span><span>6.8</span></div><div class="nb-track"><div class="nb-fill phc" style="width:48%"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="ct">&#9928;&#65039; <span data-t="weeklyWeather">Weekly Weather</span></div>
+      <div class="cs" data-t="locationSub">Hyderabad, Telangana</div>
+      <div class="chart-box"><canvas id="wx-chart"></canvas></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128200; <span data-t="marketTrend">Market Trend</span></div>
+      <div class="cs" data-t="topCropsWeek">Top crops this week</div>
+      <div class="chart-box"><canvas id="mkt-mini-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">&#9889; <span data-t="quickActions">Quick Actions</span></div>
+      <div class="cs" data-t="fastAccess">Fast access to AI tools</div>
+      <div class="grid2" style="gap:9px;margin-top:4px">
+        <button class="btn btn-out btn-full btn-sm" onclick="nav('crop-rec')">&#127807; <span data-t="cropRec">Crop Rec</span></button>
+        <button class="btn btn-out btn-full btn-sm" onclick="nav('soil')">&#127811; <span data-t="soilHealth">Soil Health</span></button>
+        <button class="btn btn-out btn-full btn-sm" onclick="nav('pest')">&#128300; <span data-t="pestDetect">Pest Detect</span></button>
+        <button class="btn btn-out btn-full btn-sm" onclick="nav('chatbot')">&#129302; <span data-t="chatbot">Chatbot</span></button>
+        <button class="btn btn-out btn-full btn-sm" onclick="nav('market')">&#128202; <span data-t="marketPrices">Market</span></button>
+        <button class="btn btn-out btn-full btn-sm" onclick="nav('voice')">&#127908; <span data-t="voiceAssist">Voice AI</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CROP RECOMMENDATION ══ -->
+<div class="page" id="p-crop-rec">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#127807; <span data-t="cropRec">AI Crop Recommendation</span></div>
+      <div class="cs" data-t="enterConditions">Enter your farm conditions</div>
+      <div class="fg2">
+        <div class="fg"><label data-t="soilType">Soil Type</label>
+          <select class="fi" id="cr-soil">
+            <option value="">Select...</option><option>Red Loamy</option><option>Black Cotton</option>
+            <option>Alluvial</option><option>Laterite</option><option>Sandy Loam</option><option>Clay</option>
+          </select>
+        </div>
+        <div class="fg"><label data-t="soilPH">Soil pH (0-14)</label><input class="fi" id="cr-ph" type="number" step="0.1" min="0" max="14" placeholder="6.5"></div>
+      </div>
+      <div class="fg3">
+        <div class="fg"><label>Temp (&#176;C)</label><input class="fi" id="cr-temp" type="number" placeholder="28"></div>
+        <div class="fg"><label>Rainfall (mm)</label><input class="fi" id="cr-rain" type="number" placeholder="800"></div>
+        <div class="fg"><label>Humidity (%)</label><input class="fi" id="cr-hum" type="number" placeholder="70"></div>
+      </div>
+      <div class="fg"><label data-t="season">Season</label>
+        <select class="fi" id="cr-season">
+          <option>Kharif (Jun-Oct)</option><option>Rabi (Nov-Apr)</option><option>Zaid (Mar-Jun)</option>
+        </select>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runCropRec()">&#129302; <span data-t="getRecommendations">Get AI Recommendations</span></button>
+    </div>
+    <div class="card">
+      <div class="ct">&#127942; <span data-t="topCrops">Top 3 Recommended Crops</span></div>
+      <div class="cs" data-t="aiSuggestions">Rule-based AI analysis of your conditions</div>
+      <div id="cr-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#127807;</div><span data-t="fillToSeeRec">Fill the form to see recommendations</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ YIELD PREDICTION ══ -->
+<div class="page" id="p-yield">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128202; <span data-t="yieldPred">Crop Yield Prediction</span></div>
+      <div class="cs" data-t="mlYield">ML-based yield estimate per acre</div>
+      <div class="fg2">
+        <div class="fg"><label data-t="cropType">Crop Type</label>
+          <select class="fi" id="yp-crop"><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Tomato</option><option>Groundnut</option><option>Soybean</option></select>
+        </div>
+        <div class="fg"><label>Land Size (acres)</label><input class="fi" id="yp-land" type="number" placeholder="5"></div>
+      </div>
+      <div class="fg3">
+        <div class="fg"><label>Nitrogen (kg/ha)</label><input class="fi" id="yp-n" type="number" placeholder="80"></div>
+        <div class="fg"><label>Phosphorus (kg/ha)</label><input class="fi" id="yp-p" type="number" placeholder="40"></div>
+        <div class="fg"><label>Potassium (kg/ha)</label><input class="fi" id="yp-k" type="number" placeholder="40"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Avg Temp (&#176;C)</label><input class="fi" id="yp-temp" type="number" placeholder="28"></div>
+        <div class="fg"><label>Rainfall (mm)</label><input class="fi" id="yp-rain" type="number" placeholder="750"></div>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runYield()">&#128202; Predict Yield</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#127807; Yield Prediction Results</div>
+      <div class="cs">AI-estimated production output</div>
+      <div id="yp-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#128230;</div>Enter crop details to predict yield</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROFIT PREDICTION ══ -->
+<div class="page" id="p-profit">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128176; <span data-t="profitPred">Profit Prediction</span></div>
+      <div class="cs">Estimate your farming returns</div>
+      <div class="fg2">
+        <div class="fg"><label data-t="cropType">Crop Type</label>
+          <select class="fi" id="pp-crop"><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Tomato</option><option>Groundnut</option></select>
+        </div>
+        <div class="fg"><label>Land Area (acres)</label><input class="fi" id="pp-land" type="number" placeholder="5"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Production Cost (&#8377;/acre)</label><input class="fi" id="pp-cost" type="number" placeholder="15000"></div>
+        <div class="fg"><label>Market Price (&#8377;/qtl)</label><input class="fi" id="pp-price" type="number" placeholder="2000"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Expected Yield (qtl/acre)</label><input class="fi" id="pp-yld" type="number" placeholder="20"></div>
+        <div class="fg"><label data-t="season">Season</label>
+          <select class="fi" id="pp-season"><option>Kharif</option><option>Rabi</option><option>Zaid</option></select>
+        </div>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runProfit()">&#128176; Calculate Profit</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#128202; Profit Analysis</div>
+      <div class="cs">Financial breakdown &amp; recommendations</div>
+      <div id="pp-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#128181;</div>Enter details to calculate profit</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SOIL HEALTH ══ -->
+<div class="page" id="p-soil">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#127811; <span data-t="soilHealth">Soil Health Analysis</span></div>
+      <div class="cs">Enter soil nutrient values for analysis</div>
+      <div class="fg2">
+        <div class="fg"><label>Nitrogen — N (mg/kg)</label><input class="fi" id="sh-n" type="number" placeholder="50"></div>
+        <div class="fg"><label>Phosphorus — P (mg/kg)</label><input class="fi" id="sh-p" type="number" placeholder="30"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Potassium — K (mg/kg)</label><input class="fi" id="sh-k" type="number" placeholder="200"></div>
+        <div class="fg"><label data-t="soilPH">Soil pH</label><input class="fi" id="sh-ph" type="number" step="0.1" placeholder="6.5"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Organic Carbon (%)</label><input class="fi" id="sh-oc" type="number" step="0.1" placeholder="0.8"></div>
+        <div class="fg"><label data-t="soilType">Soil Type</label>
+          <select class="fi" id="sh-type"><option>Red Loamy</option><option>Black Cotton</option><option>Alluvial</option><option>Laterite</option><option>Sandy Loam</option></select>
+        </div>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runSoil()">&#127811; Analyze Soil Health</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#127942; Soil Health Score</div>
+      <div class="cs">Nutrient levels &amp; improvement plan</div>
+      <div id="sh-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#127758;</div>Enter soil data to see health score</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FERTILIZER ══ -->
+<div class="page" id="p-fertilizer">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#129514; <span data-t="fertRec">Fertilizer Recommendation</span></div>
+      <div class="cs">Based on soil nutrients and crop type</div>
+      <div class="fg2">
+        <div class="fg"><label data-t="cropType">Crop Type</label>
+          <select class="fi" id="fr-crop"><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Tomato</option><option>Groundnut</option></select>
+        </div>
+        <div class="fg"><label data-t="soilType">Soil Type</label>
+          <select class="fi" id="fr-soil"><option>Red Loamy</option><option>Black Cotton</option><option>Alluvial</option><option>Laterite</option><option>Sandy Loam</option></select>
+        </div>
+      </div>
+      <div class="fg3">
+        <div class="fg"><label>Nitrogen (N)</label><input class="fi" id="fr-n" type="number" placeholder="50"></div>
+        <div class="fg"><label>Phosphorus (P)</label><input class="fi" id="fr-p" type="number" placeholder="30"></div>
+        <div class="fg"><label>Potassium (K)</label><input class="fi" id="fr-k" type="number" placeholder="200"></div>
+      </div>
+      <div class="fg"><label>Growth Stage</label>
+        <select class="fi" id="fr-stage"><option>Pre-planting</option><option>Vegetative</option><option>Flowering</option><option>Fruiting / Grain Fill</option><option>Harvesting</option></select>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runFert()">&#129514; Get Fertilizer Recommendations</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#128203; Fertilizer Plan</div>
+      <div class="cs">Detailed application schedule</div>
+      <div id="fr-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#127807;</div>Enter details to get fertilizer plan</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CROP ROTATION ══ -->
+<div class="page" id="p-rotation">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128260; <span data-t="cropRotation">Crop Rotation Recommendation</span></div>
+      <div class="cs">Plan your next season's crop</div>
+      <div class="fg"><label>Current / Last Crop</label>
+        <select class="fi" id="rot-crop"><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Groundnut</option><option>Lentils</option><option>Soybean</option></select>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label data-t="soilType">Soil Type</label>
+          <select class="fi" id="rot-soil"><option>Red Loamy</option><option>Black Cotton</option><option>Alluvial</option><option>Laterite</option><option>Sandy Loam</option></select>
+        </div>
+        <div class="fg"><label>Region</label>
+          <select class="fi" id="rot-region"><option>Telangana</option><option>Andhra Pradesh</option><option>Maharashtra</option><option>Punjab</option><option>Bihar</option><option>Uttar Pradesh</option><option>Karnataka</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>Soil Condition</label>
+        <select class="fi" id="rot-cond"><option>Good — balanced nutrients</option><option>Nitrogen depleted</option><option>Phosphorus low</option><option>Acidic soil</option><option>Waterlogged</option></select>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runRotation()">&#128260; Get Rotation Plan</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#127807; Next Season Rotation Plan</div>
+      <div class="cs">AI-optimized multi-year rotation strategy</div>
+      <div id="rot-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#128260;</div>Enter current crop details</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PEST DETECTION ══ -->
+<div class="page" id="p-pest">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128300; <span data-t="pestDetect">Pest &amp; Disease Detection</span></div>
+      <div class="cs">Upload crop leaf image for AI diagnosis</div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="leaf-input" accept="image/*" onchange="previewLeaf(event)">
+        <div style="font-size:38px;margin-bottom:11px">&#127810;</div>
+        <div style="font-size:14px;font-weight:700;color:var(--cream);margin-bottom:5px">Upload Crop Leaf Photo</div>
+        <div style="font-size:12px;color:var(--muted)">Click to select &#183; JPG, PNG, WEBP</div>
+        <img class="leaf-prev" id="leaf-prev">
+      </div>
+      <div class="fg mt"><label data-t="cropType">Crop Type</label>
+        <select class="fi" id="pd-crop"><option>Rice</option><option>Wheat</option><option>Tomato</option><option>Cotton</option><option>Maize</option><option>Potato</option><option>Groundnut</option></select>
+      </div>
+      <button class="btn btn-g btn-full mt" id="pd-btn" onclick="runPestDetect()" disabled>&#128300; Analyze Leaf for Pests</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#129442; Detection Results</div>
+      <div class="cs">Pattern-matching disease identification</div>
+      <div id="pd-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#127810;</div>Upload a leaf image to detect pests</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PESTICIDE ══ -->
+<div class="page" id="p-pesticide">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128138; <span data-t="pesticideRec">Pesticide Recommendation</span></div>
+      <div class="cs">Get targeted treatment plan</div>
+      <div class="fg"><label data-t="cropType">Crop Type</label>
+        <select class="fi" id="psr-crop"><option>Rice</option><option>Wheat</option><option>Tomato</option><option>Cotton</option><option>Maize</option><option>Potato</option></select>
+      </div>
+      <div class="fg"><label>Pest / Disease Name</label><input class="fi" id="psr-pest" placeholder="e.g. Leaf Blight, Aphids, Root Rot"></div>
+      <div class="fg2">
+        <div class="fg"><label>Infestation Level</label>
+          <select class="fi" id="psr-lvl"><option>Mild (0-25%)</option><option>Moderate (25-50%)</option><option>Severe (50-75%)</option><option>Critical (75%+)</option></select>
+        </div>
+        <div class="fg"><label>Farm Area (acres)</label><input class="fi" id="psr-area" type="number" placeholder="5"></div>
+      </div>
+      <div class="fg"><label>Irrigation Method</label>
+        <select class="fi" id="psr-irr"><option>Flood</option><option>Drip</option><option>Sprinkler</option><option>Manual</option></select>
+      </div>
+      <button class="btn btn-g btn-full mt" onclick="runPesticide()">&#128138; Get Pesticide Plan</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#129516; Treatment Plan</div>
+      <div class="cs">Safe and effective pest management</div>
+      <div id="psr-result"><div style="color:var(--muted);font-size:12.5px;padding:22px 0;text-align:center"><div style="font-size:34px;margin-bottom:9px">&#127807;</div>Enter pest details to get treatment plan</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MARKET PRICES ══ -->
+<div class="page" id="p-market">
+  <div class="card mb">
+    <div class="flex-sb mb">
+      <div>
+        <div class="ct">&#128200; <span data-t="marketPrices">Live Market Prices</span></div>
+        <div class="cs" data-t="apmcSub">APMC Market &#183; Updated daily</div>
+      </div>
+      <button class="btn btn-out btn-sm" onclick="loadMarket()">&#8635; Refresh</button>
+    </div>
+    <div class="grid4 mb">
+      <div class="sc"><div class="sc-icon">&#127807;</div><div class="sc-val" style="font-size:19px">&#8377;2,180</div><div class="sc-lbl">Rice (qtl)</div><div class="sc-chg up">&#9650; &#8377;45</div></div>
+      <div class="sc"><div class="sc-icon">&#127806;</div><div class="sc-val" style="font-size:19px">&#8377;1,750</div><div class="sc-lbl">Wheat (qtl)</div><div class="sc-chg dn">&#9660; &#8377;20</div></div>
+      <div class="sc"><div class="sc-icon">&#127813;</div><div class="sc-val" style="font-size:19px">&#8377;3,400</div><div class="sc-lbl">Tomato (qtl)</div><div class="sc-chg up">&#9650; &#8377;120</div></div>
+      <div class="sc"><div class="sc-icon">&#127807;</div><div class="sc-val" style="font-size:19px">&#8377;5,800</div><div class="sc-lbl">Cotton (qtl)</div><div class="sc-chg up">&#9650; &#8377;80</div></div>
+    </div>
+    <div class="mt-wrap">
+      <table class="mkt" id="mkt-tbl">
+        <thead><tr>
+          <th data-t="crop">Crop</th><th>Min Price</th><th>Max Price</th>
+          <th>Modal Price</th><th>24h Change</th><th>Market</th><th>Grade</th>
+        </tr></thead>
+        <tbody id="mkt-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRICE PREDICTION ══ -->
+<div class="page" id="p-mkt-pred">
+  <div class="grid2">
+    <div class="card">
+      <div class="ct">&#128302; <span data-t="pricePred">Market Price Prediction</span></div>
+      <div class="cs">Time-series statistical forecasting</div>
+      <div class="fg"><label data-t="cropType">Crop</label>
+        <select class="fi" id="mp-crop"><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Tomato</option><option>Onion</option><option>Groundnut</option></select>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Forecast Horizon</label>
+          <select class="fi" id="mp-horizon"><option>7 days</option><option>15 days</option><option>30 days</option><option>60 days</option></select>
+        </div>
+        <div class="fg"><label>Market Region</label>
+          <select class="fi" id="mp-region"><option>Telangana</option><option>Andhra Pradesh</option><option>Maharashtra</option><option>Punjab</option></select>
+        </div>
+      </div>
+      <div class="fg"><label>Current Price (&#8377;/qtl)</label><input class="fi" id="mp-price" type="number" placeholder="2180"></div>
+      <button class="btn btn-g btn-full mt" onclick="runPricePred()">&#128302; Predict Price Trend</button>
+    </div>
+    <div class="card">
+      <div class="ct">&#128201; Price Forecast Chart</div>
+      <div class="cs">Historical + predicted trend</div>
+      <div class="chart-box"><canvas id="price-chart"></canvas></div>
+      <div id="mp-insight" style="color:var(--muted);font-size:12px;margin-top:11px;text-align:center">Select a crop and predict to see chart</div>
+    </div>
+  </div>
+  <div id="mp-analysis" class="mt"></div>
+</div>
+
+<!-- ══ CHATBOT ══ -->
+<div class="page" id="p-chatbot">
+  <div class="grid2">
+    <div>
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="msg bot">
+            <div class="mf">&#129302; Krishi AI</div>
+            Hello! I'm your Smart Farming AI Assistant. Ask me about crops, soil, pests, weather, market prices, or farming techniques. How can I help you today? &#127807;
+          </div>
+        </div>
+        <div class="chat-in">
+          <input class="chat-inp" id="chat-inp" placeholder="Ask me anything about farming..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn btn-g" onclick="sendChat()">Send &#9658;</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">&#128161; Suggested Questions</div>
+      <div class="cs">Tap to ask quickly</div>
+      <div id="chat-sugg" style="display:flex;flex-direction:column;gap:7px">
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#127807; What crops suit black cotton soil?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#128167; How often to irrigate rice fields?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#129003; How to control aphids organically?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#129514; What fertilizer for tomato plants?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#127807; Best time to sow wheat in Telangana?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#9928;&#65039; How to manage waterlogging in fields?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#128200; Which crops are profitable this season?</button>
+        <button class="btn btn-out btn-sm btn-full" style="text-align:left;justify-content:flex-start" onclick="askSugg(this)">&#127807; How to improve soil organic matter?</button>
+      </div>
+      <hr class="div">
+      <div class="ct" style="margin-bottom:8px">&#127760; Chat Language</div>
+      <div class="lang-row">
+        <button class="lb on" id="cl-en" onclick="setChatLang('English')">English</button>
+        <button class="lb" id="cl-te" onclick="setChatLang('Telugu')">Telugu</button>
+        <button class="lb" id="cl-hi" onclick="setChatLang('Hindi')">Hindi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VOICE ASSISTANT ══ -->
+<div class="page" id="p-voice">
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div class="ct" style="justify-content:center">&#127908; Voice Assistant</div>
+      <div class="cs" style="text-align:center">Speak your farming questions</div>
+      <div class="voice-center">
+        <button class="vbtn" id="vbtn" onclick="toggleVoice()">&#127908;</button>
+        <div class="vstatus" id="vstatus">Tap to speak</div>
+        <div class="vtrans" id="vtrans"></div>
+        <div class="vout" id="vout"></div>
+      </div>
+      <div class="flex" style="justify-content:center;gap:11px;margin-top:11px">
+        <select class="fi" id="v-lang" style="width:auto;min-width:150px">
+          <option value="en-IN">English (India)</option>
+          <option value="te-IN">Telugu</option>
+          <option value="hi-IN">Hindi</option>
+        </select>
+        <button class="btn btn-out btn-sm" onclick="clearVoice()">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">&#128214; Voice History</div>
+      <div class="cs">Recent voice queries &amp; responses</div>
+      <div id="v-hist" style="display:flex;flex-direction:column;gap:9px;max-height:400px;overflow-y:auto">
+        <div style="color:var(--muted);font-size:12px;text-align:center;padding:20px">No voice queries yet. Start speaking!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROFILE ══ -->
+<div class="page" id="p-profile">
+  <div class="prof-hero">
+    <div class="prof-av-big" id="pf-av">R</div>
+    <div style="flex:1">
+      <div class="prof-name" id="pf-nm">Farmer Name</div>
+      <div class="prof-email" id="pf-em">farmer@example.com</div>
+      <div class="prof-tags">
+        <span class="badge bg" id="pf-acres">5 Acres</span>
+        <span class="badge by" id="pf-soil">Red Loamy</span>
+        <span class="badge bg" id="pf-loc">&#128205; Hyderabad</span>
+      </div>
+    </div>
+    <button class="btn btn-out" onclick="doLogout()" data-t="logout">&#8592; Logout</button>
+  </div>
+  <div class="grid2 mb">
+    <div class="card">
+      <div class="ct">&#128100; Personal Information</div>
+      <div class="info-g mt" style="margin-top:12px">
+        <div class="ii"><div class="ii-l">Name</div><div class="ii-v" id="ii-nm">—</div></div>
+        <div class="ii"><div class="ii-l">Email</div><div class="ii-v" id="ii-em">—</div></div>
+        <div class="ii"><div class="ii-l">Location</div><div class="ii-v" id="ii-lc">—</div></div>
+        <div class="ii"><div class="ii-l">Farm Size</div><div class="ii-v" id="ii-fs">—</div></div>
+        <div class="ii"><div class="ii-l">Soil Type</div><div class="ii-v" id="ii-st">—</div></div>
+        <div class="ii"><div class="ii-l">Member Since</div><div class="ii-v" id="ii-ms">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">&#128202; Activity Stats</div>
+      <div class="grid2" style="gap:9px;margin-top:12px">
+        <div class="sc" style="padding:13px"><div class="sc-icon" style="font-size:21px">&#128269;</div><div class="sc-val" style="font-size:21px" id="st-q">0</div><div class="sc-lbl">AI Queries</div></div>
+        <div class="sc" style="padding:13px"><div class="sc-icon" style="font-size:21px">&#127807;</div><div class="sc-val" style="font-size:21px" id="st-c">0</div><div class="sc-lbl">Crops Analyzed</div></div>
+        <div class="sc" style="padding:13px"><div class="sc-icon" style="font-size:21px">&#128300;</div><div class="sc-val" style="font-size:21px" id="st-p">0</div><div class="sc-lbl">Pests Detected</div></div>
+        <div class="sc" style="padding:13px"><div class="sc-icon" style="font-size:21px">&#128172;</div><div class="sc-val" style="font-size:21px" id="st-ch">0</div><div class="sc-lbl">Chat Messages</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    </div><!-- /pw -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  SMART FARMING ASSISTANT — ZERO-API VERSION
+//  All "AI" logic = rule-based engines + lookup tables
+// ═══════════════════════════════════════════════════════
+
+var cu = null, lang = 'en', chatLang = 'English';
+var stats = {q:0,c:0,p:0,ch:0};
+var isListening = false, recog = null, pChart = null;
+
+// ── TRANSLATIONS ──
+var T = {
+  en:{appName:'Smart Farming Assistant',tagline:'AI-Powered Agriculture',login:'Login',register:'Register',
+      email:'Email',password:'Password',name:'Full Name',location:'Location',farmSize:'Farm Size (acres)',
+      soilType:'Soil Type',loginBtn:'Login to Dashboard',registerBtn:'Create Farmer Account',
+      demoHint:'Demo: any email + password (min 6 chars)',
+      dashboard:'Dashboard',overview:'Overview',cropMgmt:'Crop Management',soilPests:'Soil & Pests',
+      market:'Market',assistants:'Assistants',aiAssistant:'AI Assistant',
+      cropRec:'Crop Recommendation',yieldPred:'Yield Prediction',profitPred:'Profit Prediction',
+      cropRotation:'Crop Rotation',soilHealth:'Soil Health',fertRec:'Fertilizer Rec.',
+      pestDetect:'Pest Detection',pesticideRec:'Pesticide Rec.',marketPrices:'Market Prices',
+      pricePred:'Price Prediction',chatbot:'AI Chatbot',voiceAssist:'Voice Assistant',profile:'My Profile',
+      logout:'Logout',language:'Language',
+      farmAcres:'Farm Acres',currentCrop:'Current Crop',estProfit:'Est. Profit',soilMoisture:'Soil Moisture',
+      lastAnalysis:'Last analysis: Today',weeklyWeather:'Weekly Weather',locationSub:'Hyderabad, Telangana',
+      marketTrend:'Market Trend',topCropsWeek:'Top crops this week',quickActions:'Quick Actions',
+      fastAccess:'Fast access to AI tools',enterConditions:'Enter your farm conditions',
+      soilPH:'Soil pH (0-14)',season:'Season',getRecommendations:'Get AI Recommendations',
+      fillToSeeRec:'Fill the form to see recommendations',topCrops:'Top 3 Recommended Crops',
+      aiSuggestions:'Rule-based AI analysis of your conditions',cropType:'Crop Type',
+      mlYield:'ML-based yield estimate per acre',
+      soilOverview:'Soil Health Overview',apmcSub:'APMC Market · Updated daily',crop:'Crop'},
+  te:{appName:'స్మార్ట్ ఫార్మింగ్',tagline:'AI వ్యవసాయం',login:'లాగిన్',register:'నమోదు',
+      email:'ఇమెయిల్',password:'పాస్వర్డ్',name:'పేరు',location:'స్థానం',farmSize:'ఎకరాలు',
+      soilType:'నేల రకం',loginBtn:'లాగిన్',registerBtn:'అకౌంట్ తయారు చేయండి',
+      demoHint:'డెమో: ఏదైనా ఇమెయిల్',
+      dashboard:'డాష్బోర్డ్',overview:'అవలోకనం',cropMgmt:'పంట నిర్వహణ',soilPests:'నేల & తెగుళ్లు',
+      market:'మార్కెట్',assistants:'సహాయకులు',aiAssistant:'AI సహాయకుడు',
+      cropRec:'పంట సూచన',yieldPred:'దిగుబడి అంచనా',profitPred:'లాభం అంచనా',
+      cropRotation:'పంట మార్పిడి',soilHealth:'నేల ఆరోగ్యం',fertRec:'ఎరువు సూచన',
+      pestDetect:'తెగులు గుర్తింపు',pesticideRec:'పురుగుమందు',marketPrices:'మార్కెట్ ధరలు',
+      pricePred:'ధర అంచనా',chatbot:'AI చాట్',voiceAssist:'వాయిస్',profile:'ప్రొఫైల్',
+      logout:'లాగ్అవుట్',language:'భాష',farmAcres:'ఎకరాలు',currentCrop:'పంట',
+      estProfit:'లాభం',soilMoisture:'తేమ',season:'సీజన్',soilPH:'pH',
+      getRecommendations:'సూచనలు పొందండి',cropType:'పంట రకం',crop:'పంట',
+      soilOverview:'నేల ఆరోగ్యం',apmcSub:'APMC మార్కెట్',
+      lastAnalysis:'చివరి విశ్లేషణ: ఈరోజు',locationSub:'హైదరాబాద్',
+      marketTrend:'మార్కెట్ ట్రెండ్',topCropsWeek:'ఈ వారం పంటలు',quickActions:'త్వరిత చర్యలు',
+      fastAccess:'AI సాధనాలు',enterConditions:'వ్యవసాయ స్థితి నమోదు చేయండి',
+      topCrops:'టాప్ 3 పంటలు',aiSuggestions:'AI విశ్లేషణ',fillToSeeRec:'ఫారమ్ నింపండి'},
+  hi:{appName:'स्मार्ट फार्मिंग',tagline:'AI कृषि',login:'लॉगिन',register:'पंजीकरण',
+      email:'ईमेल',password:'पासवर्ड',name:'नाम',location:'स्थान',farmSize:'एकड़',
+      soilType:'मिट्टी',loginBtn:'लॉगिन',registerBtn:'खाता बनाएं',
+      demoHint:'डेमो: कोई भी ईमेल',
+      dashboard:'डैशबोर्ड',overview:'अवलोकन',cropMgmt:'फसल प्रबंधन',soilPests:'मिट्टी और कीट',
+      market:'बाजार',assistants:'सहायक',aiAssistant:'AI सहायक',
+      cropRec:'फसल सुझाव',yieldPred:'उपज',profitPred:'लाभ',
+      cropRotation:'फसल चक्र',soilHealth:'मिट्टी',fertRec:'उर्वरक',
+      pestDetect:'कीट',pesticideRec:'कीटनाशक',marketPrices:'बाजार मूल्य',
+      pricePred:'मूल्य अनुमान',chatbot:'AI चैट',voiceAssist:'वॉइस',profile:'प्रोफाइल',
+      logout:'लॉगआउट',language:'भाषा',farmAcres:'एकड़',currentCrop:'फसल',
+      estProfit:'लाभ',soilMoisture:'नमी',season:'मौसम',soilPH:'pH',
+      getRecommendations:'सुझाव पाएं',cropType:'फसल',crop:'फसल',
+      soilOverview:'मिट्टी स्वास्थ्य',apmcSub:'APMC बाजार',
+      lastAnalysis:'आखिरी विश्लेषण: आज',locationSub:'हैदराबाद',
+      marketTrend:'बाजार ट्रेंड',topCropsWeek:'इस सप्ताह फसलें',quickActions:'त्वरित कार्य',
+      fastAccess:'AI टूल्स',enterConditions:'खेत की स्थिति दर्ज करें',
+      topCrops:'शीर्ष 3 फसलें',aiSuggestions:'AI विश्लेषण',fillToSeeRec:'फॉर्म भरें'}
+};
+
+var PAGE_TITLES={dashboard:'Dashboard','crop-rec':'Crop Recommendation',yield:'Yield Prediction',
+  profit:'Profit Prediction',rotation:'Crop Rotation',soil:'Soil Health',fertilizer:'Fertilizer Rec.',
+  pest:'Pest Detection',pesticide:'Pesticide Rec.',market:'Market Prices','mkt-pred':'Price Prediction',
+  chatbot:'AI Chatbot',voice:'Voice Assistant',profile:'My Profile'};
+
+// ═══════════ AUTH ═══════════
+function authTab(t){
+  document.querySelectorAll('.auth-tab').forEach(function(e,i){e.classList.toggle('on',i===(t==='login'?0:1));});
+  document.getElementById('f-login').classList.toggle('on',t==='login');
+  document.getElementById('f-reg').classList.toggle('on',t==='reg');
+}
+function doLogin(){
+  var em=document.getElementById('l-em').value.trim(),pw=document.getElementById('l-pw').value,err=document.getElementById('l-err');
+  if(!em||pw.length<6){err.classList.add('on');return;}
+  err.classList.remove('on');
+  var users=JSON.parse(localStorage.getItem('sf_users')||'[]');
+  var u=users.find(function(x){return x.email===em&&x.pw===pw;});
+  if(!u&&users.length){err.classList.add('on');err.textContent='Invalid credentials.';return;}
+  loginAs(u||{name:em.split('@')[0],email:em,pw:pw,loc:'Hyderabad, Telangana',acres:'5',soil:'Red Loamy',since:new Date().toLocaleDateString()});
+}
+function doReg(){
+  var nm=document.getElementById('r-nm').value.trim(),em=document.getElementById('r-em').value.trim(),
+      pw=document.getElementById('r-pw').value,lc=document.getElementById('r-lc').value.trim(),
+      fs=document.getElementById('r-fs').value,st=document.getElementById('r-st').value,
+      err=document.getElementById('r-err');
+  if(!nm||!em||pw.length<6||!lc||!fs||!st){err.classList.add('on');return;}
+  err.classList.remove('on');
+  var users=JSON.parse(localStorage.getItem('sf_users')||'[]');
+  if(users.find(function(x){return x.email===em;})){err.classList.add('on');err.textContent='Email already registered.';return;}
+  var u={name:nm,email:em,pw:pw,loc:lc,acres:fs,soil:st,since:new Date().toLocaleDateString()};
+  users.push(u);localStorage.setItem('sf_users',JSON.stringify(users));
+  loginAs(u);toast('Welcome, '+nm+'! Account created. &#127807;');
+}
+function loginAs(u){
+  cu=u;localStorage.setItem('sf_cur',JSON.stringify(u));
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app').classList.add('app-show');
+  fillUser(u);initCharts();loadMarket();nav('dashboard');
+}
+function doLogout(){
+  localStorage.removeItem('sf_cur');cu=null;
+  document.getElementById('auth-screen').classList.remove('hidden');
+  document.getElementById('app').classList.remove('app-show');
+}
+
+function fillUser(u){
+  var ini=(u.name||'F')[0].toUpperCase();
+  ['sb-av','pf-av'].forEach(function(id){document.getElementById(id).textContent=ini;});
+  document.getElementById('sb-nm').textContent=u.name||'Farmer';
+  document.getElementById('sb-lc').textContent='&#128205; '+(u.loc||'Location');
+  document.getElementById('tb-sub').textContent='Good day, '+u.name+' &#127749;';
+  document.getElementById('d-acres').textContent=u.acres||'5';
+  document.getElementById('wx-info').textContent='28&#176;C &#183; '+(u.loc||'').split(',')[0];
+  document.getElementById('pf-nm').textContent=u.name;
+  document.getElementById('pf-em').textContent=u.email;
+  document.getElementById('pf-acres').textContent=(u.acres||'5')+' Acres';
+  document.getElementById('pf-soil').textContent=u.soil||'—';
+  document.getElementById('pf-loc').textContent='&#128205; '+(u.loc||'—');
+  document.getElementById('ii-nm').textContent=u.name;
+  document.getElementById('ii-em').textContent=u.email;
+  document.getElementById('ii-lc').textContent=u.loc||'—';
+  document.getElementById('ii-fs').textContent=(u.acres||'—')+' acres';
+  document.getElementById('ii-st').textContent=u.soil||'—';
+  document.getElementById('ii-ms').textContent=u.since||new Date().toLocaleDateString();
+}
+
+// ═══════════ NAV ═══════════
+function nav(pg){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on');});
+  var el=document.getElementById('p-'+pg);if(el)el.classList.add('on');
+  document.querySelectorAll('.ni').forEach(function(n){if((n.getAttribute('onclick')||'').indexOf("'"+pg+"'")!==-1)n.classList.add('on');});
+  document.getElementById('tb-title').textContent=PAGE_TITLES[pg]||pg;
+  if(window.innerWidth<900)document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSb(){document.getElementById('sidebar').classList.toggle('open');}
+
+// ═══════════ LANGUAGE ═══════════
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lb').forEach(function(b){
+    b.classList.toggle('on',(l==='en'&&b.textContent==='EN')||(l==='te'&&b.textContent.includes('తె'))||(l==='hi'&&b.textContent.includes('हि')));
+  });
+  var d=T[l]||T.en;
+  document.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');if(d[k])el.textContent=d[k];});
+}
+function setChatLang(l){
+  chatLang=l;
+  ['English','Telugu','Hindi'].forEach(function(x){
+    var m={English:'en',Telugu:'te',Hindi:'hi'};
+    var el=document.getElementById('cl-'+m[x]);if(el)el.classList.toggle('on',x===l);
+  });
+}
+
+// ═══════════ STATS ═══════════
+function updStats(){
+  document.getElementById('st-q').textContent=stats.q;
+  document.getElementById('st-c').textContent=stats.c;
+  document.getElementById('st-p').textContent=stats.p;
+  document.getElementById('st-ch').textContent=stats.ch;
+}
+
+// ═══════════ RESULT BOX ═══════════
+function rb(id,html){
+  document.getElementById(id).innerHTML='<div class="rb"><div class="rb-hd">&#129302; AI Analysis Result</div><div class="rb-body">'+html+'</div></div>';
+}
+function loading(id,msg){
+  document.getElementById(id).innerHTML='<div class="spin-row"><div class="spin"></div><span>'+(msg||'Analyzing...')+'</span></div>';
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 1 — CROP RECOMMENDATION
+//  Logic: match soil pH range, temperature, rainfall, humidity
+//  against a crop database of 20+ crops
+// ════════════════════════════════════════════════════════
+var CROPS = [
+  {name:'Rice',      emoji:'&#127819;',phMin:5.5,phMax:7,tempMin:20,tempMax:38,rainMin:600,rainMax:2500,humMin:60,humMax:95,soils:['Alluvial','Clay','Red Loamy'],yieldRange:[15,30],seasons:['Kharif'],desc:'Staple crop, ideal for waterlogged conditions'},
+  {name:'Wheat',     emoji:'&#127806;',phMin:5.5,phMax:7.5,tempMin:10,tempMax:25,rainMin:300,rainMax:750,humMin:35,humMax:65,soils:['Alluvial','Black Cotton','Sandy Loam'],yieldRange:[20,35],seasons:['Rabi'],desc:'Winter grain, cool temperature needed'},
+  {name:'Maize',     emoji:'&#127805;',phMin:5.8,phMax:7.2,tempMin:15,tempMax:35,rainMin:400,rainMax:900,humMin:40,humMax:75,soils:['Red Loamy','Alluvial','Sandy Loam','Laterite'],yieldRange:[18,28],seasons:['Kharif','Zaid'],desc:'Versatile cereal crop'},
+  {name:'Cotton',    emoji:'&#129516;',phMin:5.8,phMax:8.0,tempMin:20,tempMax:40,rainMin:500,rainMax:1200,humMin:40,humMax:70,soils:['Black Cotton','Red Loamy','Alluvial'],yieldRange:[6,12],seasons:['Kharif'],desc:'Cash crop for Black cotton soil'},
+  {name:'Sugarcane', emoji:'&#127823;',phMin:6.0,phMax:7.5,tempMin:20,tempMax:38,rainMin:750,rainMax:2000,humMin:50,humMax:85,soils:['Alluvial','Black Cotton','Red Loamy'],yieldRange:[250,400],seasons:['Kharif','Rabi'],desc:'High-value perennial crop'},
+  {name:'Tomato',    emoji:'&#127813;',phMin:5.5,phMax:7.0,tempMin:15,tempMax:32,rainMin:400,rainMax:1000,humMin:45,humMax:75,soils:['Red Loamy','Alluvial','Sandy Loam'],yieldRange:[80,150],seasons:['Rabi','Zaid'],desc:'Profitable vegetable crop'},
+  {name:'Groundnut', emoji:'&#129380;',phMin:5.5,phMax:7.0,tempMin:20,tempMax:35,rainMin:500,rainMax:1000,humMin:45,humMax:70,soils:['Red Loamy','Sandy Loam','Laterite'],yieldRange:[10,18],seasons:['Kharif','Rabi'],desc:'Oilseed with good market price'},
+  {name:'Soybean',   emoji:'&#129752;',phMin:6.0,phMax:7.0,tempMin:18,tempMax:35,rainMin:450,rainMax:900,humMin:50,humMax:80,soils:['Black Cotton','Alluvial','Red Loamy'],yieldRange:[10,18],seasons:['Kharif'],desc:'Protein-rich legume'},
+  {name:'Sunflower', emoji:'&#127803;',phMin:6.0,phMax:7.5,tempMin:18,tempMax:35,rainMin:400,rainMax:900,humMin:35,humMax:70,soils:['Alluvial','Black Cotton','Sandy Loam'],yieldRange:[8,14],seasons:['Rabi','Zaid'],desc:'Drought-tolerant oilseed'},
+  {name:'Lentils',   emoji:'&#129752;',phMin:6.0,phMax:8.0,tempMin:10,tempMax:28,rainMin:250,rainMax:700,humMin:30,humMax:65,soils:['Alluvial','Sandy Loam','Black Cotton'],yieldRange:[5,10],seasons:['Rabi'],desc:'Nitrogen-fixing legume'},
+  {name:'Chickpea',  emoji:'&#129752;',phMin:5.5,phMax:8.0,tempMin:8,tempMax:30,rainMin:300,rainMax:700,humMin:30,humMax:60,soils:['Black Cotton','Sandy Loam','Alluvial'],yieldRange:[6,12],seasons:['Rabi'],desc:'Winter legume, drought tolerant'},
+  {name:'Turmeric',  emoji:'&#127811;',phMin:5.5,phMax:7.0,tempMin:20,tempMax:35,rainMin:1000,rainMax:2500,humMin:60,humMax:90,soils:['Red Loamy','Alluvial','Laterite'],yieldRange:[20,30],seasons:['Kharif'],desc:'Spice crop with premium market'},
+  {name:'Onion',     emoji:'&#129817;',phMin:6.0,phMax:7.5,tempMin:10,tempMax:30,rainMin:300,rainMax:700,humMin:40,humMax:70,soils:['Alluvial','Sandy Loam','Red Loamy'],yieldRange:[80,130],seasons:['Rabi','Kharif'],desc:'High-demand vegetable'},
+  {name:'Chilli',    emoji:'&#127798;',phMin:5.5,phMax:7.0,tempMin:15,tempMax:35,rainMin:600,rainMax:1200,humMin:55,humMax:80,soils:['Red Loamy','Alluvial','Black Cotton'],yieldRange:[10,20],seasons:['Kharif','Rabi'],desc:'High-value spice crop'},
+  {name:'Jowar',     emoji:'&#127807;',phMin:5.5,phMax:8.5,tempMin:20,tempMax:40,rainMin:300,rainMax:1000,humMin:30,humMax:70,soils:['Black Cotton','Red Loamy','Sandy Loam'],yieldRange:[10,18],seasons:['Kharif','Rabi'],desc:'Drought-resistant millet'},
+  {name:'Bajra',     emoji:'&#127807;',phMin:5.5,phMax:8.0,tempMin:25,tempMax:42,rainMin:250,rainMax:800,humMin:25,humMax:60,soils:['Sandy Loam','Red Loamy','Laterite'],yieldRange:[8,15],seasons:['Kharif'],desc:'Hot and dry climate millet'},
+  {name:'Mustard',   emoji:'&#127807;',phMin:5.5,phMax:7.5,tempMin:5,tempMax:25,rainMin:250,rainMax:600,humMin:30,humMax:60,soils:['Alluvial','Sandy Loam','Red Loamy'],yieldRange:[7,12],seasons:['Rabi'],desc:'Cold season oilseed crop'},
+];
+
+function cropScore(c,ph,temp,rain,hum,soil,season){
+  var s=0,max=100;
+  var phv=parseFloat(ph),tv=parseFloat(temp),rv=parseFloat(rain),hv=parseFloat(hum);
+  // pH match 30pts
+  if(phv>=c.phMin&&phv<=c.phMax)s+=30;
+  else{var d=Math.min(Math.abs(phv-c.phMin),Math.abs(phv-c.phMax));s+=Math.max(0,30-d*10);}
+  // Temp 20pts
+  if(tv>=c.tempMin&&tv<=c.tempMax)s+=20;
+  else{var td=Math.min(Math.abs(tv-c.tempMin),Math.abs(tv-c.tempMax));s+=Math.max(0,20-td*2);}
+  // Rain 20pts
+  if(rv>=c.rainMin&&rv<=c.rainMax)s+=20;
+  else{var rd=Math.min(Math.abs(rv-c.rainMin),Math.abs(rv-c.rainMax));s+=Math.max(0,20-rd*0.02);}
+  // Humidity 15pts
+  if(hv>=c.humMin&&hv<=c.humMax)s+=15;
+  else{var hd=Math.min(Math.abs(hv-c.humMin),Math.abs(hv-c.humMax));s+=Math.max(0,15-hd*0.5);}
+  // Soil 10pts
+  if(soil&&c.soils.indexOf(soil)!==-1)s+=10;
+  // Season 5pts
+  if(season){var ss=season.split(' ')[0];if(c.seasons.indexOf(ss)!==-1)s+=5;}
+  return Math.min(Math.round(s),99);
+}
+
+function runCropRec(){
+  var soil=document.getElementById('cr-soil').value,ph=document.getElementById('cr-ph').value,
+      temp=document.getElementById('cr-temp').value,rain=document.getElementById('cr-rain').value,
+      hum=document.getElementById('cr-hum').value,season=document.getElementById('cr-season').value;
+  if(!ph||!temp||!rain||!hum){toast('Please fill all fields!');return;}
+  stats.q++;stats.c+=3;updStats();
+  var scored=CROPS.map(function(c){return{c:c,score:cropScore(c,ph,temp,rain,hum,soil,season)};});
+  scored.sort(function(a,b){return b.score-a.score;});
+  var top3=scored.slice(0,3);
+  var html='';
+  top3.forEach(function(item,i){
+    var c=item.c,sc=item.score;
+    var yld=c.yieldRange[0]+'-'+c.yieldRange[1]+' qtl/acre';
+    var seasonStr=c.seasons.join(', ');
+    html+='<div class="crop-res-card">' +
+      '<div class="crk">'+(i+1)+'</div>' +
+      '<div class="cri">' +
+        '<div class="crn">'+c.emoji+' '+c.name+'</div>' +
+        '<div class="crd">Yield: <strong style="color:var(--green2)">'+yld+'</strong> &nbsp;|&nbsp; '+seasonStr+'</div>' +
+        '<div class="crd" style="margin-top:3px">'+c.desc+'</div>' +
+      '</div>' +
+      '<div class="crs">' +
+        '<div class="crpct">'+sc+'%</div>' +
+        '<div class="crbar"><div class="crfill" style="width:'+sc+'%"></div></div>' +
+        '<div style="font-size:10px;color:var(--muted);margin-top:3px">Match</div>' +
+      '</div>' +
+    '</div>';
+  });
+  html+='<div class="rb" style="margin-top:12px"><div class="rb-hd">&#128203; Growing Tips</div><div class="rb-body">' +
+    '<p>Based on your conditions ('+soil+' soil, pH '+ph+', '+temp+'&#176;C, '+rain+'mm rainfall), ' +
+    '<strong>'+top3[0].c.name+'</strong> is your best match with '+top3[0].score+'% suitability.</p>' +
+    '<p>Ensure adequate irrigation and follow government MSP for better returns. Monitor weather forecasts before sowing.</p>' +
+    '</div></div>';
+  document.getElementById('cr-result').innerHTML=html;
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 2 — YIELD PREDICTION
+//  Logic: base yield × nutrient factor × weather factor
+// ════════════════════════════════════════════════════════
+var BASE_YIELD={Rice:20,Wheat:22,Maize:22,Cotton:8,Sugarcane:300,Tomato:100,Groundnut:13,Soybean:12};
+var OPTIMAL={Rice:{N:80,P:40,K:40,temp:28,rain:900},Wheat:{N:100,P:50,K:40,temp:18,rain:500},
+  Maize:{N:90,P:45,K:45,temp:27,rain:650},Cotton:{N:60,P:30,K:30,temp:30,rain:700},
+  Sugarcane:{N:100,P:60,K:80,temp:30,rain:1200},Tomato:{N:70,P:50,K:80,temp:25,rain:600},
+  Groundnut:{N:20,P:50,K:50,temp:28,rain:700},Soybean:{N:30,P:50,K:40,temp:27,rain:650}};
+
+function runYield(){
+  var crop=document.getElementById('yp-crop').value,land=parseFloat(document.getElementById('yp-land').value)||1,
+      n=parseFloat(document.getElementById('yp-n').value)||0,p=parseFloat(document.getElementById('yp-p').value)||0,
+      k=parseFloat(document.getElementById('yp-k').value)||0,temp=parseFloat(document.getElementById('yp-temp').value)||28,
+      rain=parseFloat(document.getElementById('yp-rain').value)||700;
+  stats.q++;stats.c++;updStats();
+  var base=BASE_YIELD[crop]||20,opt=OPTIMAL[crop]||{N:80,P:40,K:40,temp:28,rain:700};
+  // Nutrient factor (0.6–1.1)
+  var nf=Math.min(1.1,Math.max(0.6,(n/opt.N)*0.4+(p/opt.P)*0.3+(k/opt.K)*0.3));
+  // Weather factor (0.7–1.05)
+  var td=Math.abs(temp-opt.temp),rd=Math.abs(rain-opt.rain);
+  var wf=Math.min(1.05,Math.max(0.7,1.0-td*0.015-rd*0.00015));
+  var ypa=Math.round(base*nf*wf*10)/10;
+  var total=Math.round(ypa*land*10)/10;
+  var grade=nf*wf>0.9?'Excellent':nf*wf>0.75?'Good':'Fair';
+  var gc=grade==='Excellent'?'#52c96e':grade==='Good'?'#f0b84a':'#e05555';
+  var tips=[];
+  if(n<opt.N*0.7)tips.push('Nitrogen is low — apply Urea to boost yield by ~15%');
+  if(p<opt.P*0.7)tips.push('Phosphorus deficiency — use DAP for root development');
+  if(k<opt.K*0.7)tips.push('Low Potassium — apply MOP to improve grain quality');
+  if(td>8)tips.push('Temperature is '+Math.round(td)+'&#176;C away from optimal for '+crop);
+  if(tips.length===0)tips.push('Excellent nutrient balance — maintain current inputs');
+  document.getElementById('yp-result').innerHTML=
+    '<div style="text-align:center;padding:16px 0 10px">' +
+      '<div style="font-size:50px;font-weight:900;color:'+gc+';font-family:Lora,serif">'+ypa+' qtl</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:1px">Yield per Acre</div>' +
+      '<div style="margin-top:9px"><span class="badge '+(grade==='Excellent'?'bg':grade==='Good'?'by':'br')+'">'+grade+'</span></div>' +
+    '</div>' +
+    '<hr class="div">' +
+    '<div class="flex-sb" style="padding:6px 0;font-size:13px"><span style="color:var(--muted)">Total for '+land+' acres</span><span style="color:var(--cream);font-weight:700">'+total+' quintals</span></div>' +
+    '<div class="flex-sb" style="padding:6px 0;font-size:13px"><span style="color:var(--muted)">Nutrient Factor</span><span style="color:var(--green2);font-weight:700">'+(Math.round(nf*100))+'%</span></div>' +
+    '<div class="flex-sb" style="padding:6px 0;font-size:13px"><span style="color:var(--muted)">Weather Factor</span><span style="color:var(--gold2);font-weight:700">'+(Math.round(wf*100))+'%</span></div>' +
+    '<hr class="div">' +
+    '<div style="font-size:12px;font-weight:700;color:var(--glow);margin-bottom:7px">Improvement Tips:</div>' +
+    tips.map(function(t){return '<div style="font-size:12px;color:#b8c4b0;margin-bottom:4px">&#10003; '+t+'</div>';}).join('');
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 3 — PROFIT PREDICTION
+// ════════════════════════════════════════════════════════
+var PROFIT_TIPS={
+  Rice:'Store in dry warehouses after harvest to avoid MSP loss. Consider direct sale to FCI procurement centers.',
+  Wheat:'Apply Rabi season insurance. Government MSP for wheat ensures minimum guaranteed price.',
+  Maize:'Poultry feed demand keeps maize prices stable. Consider contract farming with feed mills.',
+  Cotton:'CCI ensures MSP. Use Bt cotton for lower pesticide costs and higher margins.',
+  Sugarcane:'Tie up with local sugar mills. FRP ensures fair price. Multi-year planning works well.',
+  Tomato:'Cold storage reduces post-harvest loss. Off-season cultivation yields premium price.',
+  Groundnut:'Value addition through oil extraction increases profit 2x. Consider farmers cooperative.'
+};
+function runProfit(){
+  var crop=document.getElementById('pp-crop').value,land=parseFloat(document.getElementById('pp-land').value)||1,
+      cost=parseFloat(document.getElementById('pp-cost').value)||0,price=parseFloat(document.getElementById('pp-price').value)||0,
+      yld=parseFloat(document.getElementById('pp-yld').value)||0;
+  if(!cost||!price||!yld){toast('Please fill all fields!');return;}
+  stats.q++;updStats();
+  var totalCost=cost*land,revenue=price*yld*land,profit=revenue-totalCost,roi=((profit/totalCost)*100).toFixed(1);
+  var pc=profit>=0?'#52c96e':'#e05555',pl=profit>=0?'Estimated Profit':'Estimated Loss';
+  var rc=parseFloat(roi)>=25?'bg':parseFloat(roi)>=10?'by':'br';
+  var tip=PROFIT_TIPS[crop]||'Monitor daily market prices and sell during peak demand period.';
+  document.getElementById('pp-result').innerHTML=
+    '<div class="profit-hero">' +
+      '<div class="profit-num" style="color:'+pc+'">&#8377;'+Math.abs(profit).toLocaleString('en-IN')+'</div>' +
+      '<div class="profit-lbl">'+pl+'</div>' +
+    '</div>' +
+    '<hr class="div">' +
+    '<div class="flex-sb" style="padding:5px 0;font-size:13px"><span style="color:var(--muted)">Total Investment</span><span style="color:var(--cream);font-weight:700">&#8377;'+totalCost.toLocaleString('en-IN')+'</span></div>' +
+    '<div class="flex-sb" style="padding:5px 0;font-size:13px"><span style="color:var(--muted)">Gross Revenue</span><span style="color:#52c96e;font-weight:700">&#8377;'+revenue.toLocaleString('en-IN')+'</span></div>' +
+    '<div class="flex-sb" style="padding:5px 0;font-size:13px"><span style="color:var(--muted)">ROI</span><span class="badge '+rc+'">'+roi+'%</span></div>' +
+    '<div class="flex-sb" style="padding:5px 0;font-size:13px"><span style="color:var(--muted)">Cost/quintal</span><span style="color:var(--cream);font-weight:700">&#8377;'+Math.round(totalCost/(yld*land)).toLocaleString('en-IN')+'</span></div>' +
+    '<hr class="div">' +
+    '<div class="rb"><div class="rb-hd">&#128161; Profitability Advice</div><div class="rb-body">'+tip+'</div></div>';
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 4 — SOIL HEALTH
+// ════════════════════════════════════════════════════════
+function runSoil(){
+  var n=parseFloat(document.getElementById('sh-n').value),p=parseFloat(document.getElementById('sh-p').value),
+      k=parseFloat(document.getElementById('sh-k').value),ph=parseFloat(document.getElementById('sh-ph').value),
+      oc=parseFloat(document.getElementById('sh-oc').value)||0.5,type=document.getElementById('sh-type').value;
+  if(!n||!p||!k||!ph){toast('Please fill N, P, K and pH!');return;}
+  stats.q++;updStats();
+  var ns=Math.min(100,Math.round((n/80)*100)),ps=Math.min(100,Math.round((p/60)*100)),
+      ks=Math.min(100,Math.round((k/250)*100)),
+      phs=(ph>=6&&ph<=7.5)?100:(ph>=5.5&&ph<=8)?70:(ph>=5&&ph<=8.5)?45:25,
+      ocs=Math.min(100,Math.round((oc/1.5)*100));
+  var overall=Math.round((ns*0.25+ps*0.2+ks*0.2+phs*0.25+ocs*0.1));
+  var grade=overall>=80?'Excellent':overall>=65?'Good':overall>=45?'Fair':'Poor';
+  var gc=overall>=80?'#52c96e':overall>=65?'#f0b84a':overall>=45?'#e8873a':'#e05555';
+  var recs=[];
+  if(ns<50)recs.push('<strong>Low Nitrogen:</strong> Apply Urea (45% N) @ '+(Math.round((80-n)*2.2))+' kg/acre. Or use farmyard manure 2-3 tonnes/acre.');
+  if(ps<50)recs.push('<strong>Low Phosphorus:</strong> Apply DAP (18-46-0) @ '+(Math.round((60-p)*1.3))+' kg/acre before sowing.');
+  if(ks<50)recs.push('<strong>Low Potassium:</strong> Apply MOP (60% K&#8322;O) @ '+(Math.round((250-k)*0.4))+' kg/acre.');
+  if(ph<5.5)recs.push('<strong>Acidic Soil (pH '+ph+'):</strong> Apply agricultural lime @ 500-1000 kg/acre. Retest after 3 months.');
+  if(ph>7.8)recs.push('<strong>Alkaline Soil (pH '+ph+'):</strong> Apply gypsum @ 200-400 kg/acre or elemental sulfur.');
+  if(oc<0.5)recs.push('<strong>Low Organic Carbon:</strong> Add compost, green manure, or crop residue incorporation.');
+  if(recs.length===0)recs.push('<strong>Excellent soil balance!</strong> Maintain with regular composting and balanced NPK every season.');
+  document.getElementById('sh-result').innerHTML=
+    '<div class="soil-score-wrap">' +
+      '<div class="soil-score-num" style="color:'+gc+'">'+overall+'</div>' +
+      '<div class="soil-score-lbl">'+grade+' Soil Health</div>' +
+    '</div>' +
+    '<hr class="div">' +
+    '<div class="nb"><div class="nb-top"><span>Nitrogen (N) — '+n+' mg/kg</span><span>'+ns+'/100</span></div><div class="nb-track"><div class="nb-fill nc" style="width:'+ns+'%"></div></div></div>' +
+    '<div class="nb"><div class="nb-top"><span>Phosphorus (P) — '+p+' mg/kg</span><span>'+ps+'/100</span></div><div class="nb-track"><div class="nb-fill pc" style="width:'+ps+'%"></div></div></div>' +
+    '<div class="nb"><div class="nb-top"><span>Potassium (K) — '+k+' mg/kg</span><span>'+ks+'/100</span></div><div class="nb-track"><div class="nb-fill kc" style="width:'+ks+'%"></div></div></div>' +
+    '<div class="nb"><div class="nb-top"><span>Soil pH — '+ph+'</span><span>'+phs+'/100</span></div><div class="nb-track"><div class="nb-fill phc" style="width:'+phs+'%"></div></div></div>' +
+    '<div class="rb" style="margin-top:12px"><div class="rb-hd">&#129514; Improvement Plan</div><div class="rb-body"><ul>'+recs.map(function(r){return '<li>'+r+'</li>';}).join('')+'</ul></div></div>';
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 5 — FERTILIZER RECOMMENDATION
+// ════════════════════════════════════════════════════════
+var FERT_DB={
+  Rice:{pre:{urea:50,dap:50,mop:25,notes:'Apply half Urea + full DAP + full MOP at transplanting'},
+        veg:{urea:50,dap:0,mop:0,notes:'Top-dress Urea at tillering stage (21-25 days)'},
+        flower:{urea:50,dap:0,mop:25,notes:'Third Urea dose + MOP at panicle initiation'},
+        fruit:{urea:0,dap:0,mop:0,notes:'No fertilizer. Focus on pest management.'},
+        harvest:{urea:0,dap:0,mop:0,notes:'Drain fields 10 days before harvest'}},
+  Wheat:{pre:{urea:65,dap:65,mop:30,notes:'Full DAP + MOP as basal. Half Urea at sowing.'},
+         veg:{urea:65,dap:0,mop:0,notes:'Second Urea dose at first irrigation (CRI stage)'},
+         flower:{urea:0,dap:0,mop:0,notes:'No fertilizer at flowering. Ensure moisture.'}},
+  Tomato:{pre:{urea:30,dap:60,mop:50,notes:'Heavy basal dose. Add 10 tonnes FYM/acre.'},
+          veg:{urea:30,dap:0,mop:25,notes:'Fertigation: water-soluble NPK 19-19-19 @ 3 kg per irrigation'},
+          flower:{urea:0,dap:0,mop:50,notes:'High potassium at flowering: 0-0-50 fertilizer @ 5 kg/acre'},
+          fruit:{urea:30,dap:30,mop:25,notes:'Continue fertigation. Add calcium nitrate for fruit quality'}},
+  Cotton:{pre:{urea:30,dap:50,mop:30,notes:'Basal: DAP + MOP + Urea (half). Apply zinc sulfate 5 kg/acre.'},
+          veg:{urea:30,dap:0,mop:0,notes:'Second dose Urea at 30-35 DAS'},
+          flower:{urea:30,dap:0,mop:30,notes:'Third Urea + MOP at boll formation'},
+          fruit:{urea:0,dap:0,mop:30,notes:'Foliar spray of 1% KNO3 for boll development'}},
+  Maize:{pre:{urea:50,dap:60,mop:25,notes:'Full DAP + MOP + half Urea as basal'},
+         veg:{urea:50,dap:0,mop:0,notes:'Side-dress remaining Urea at knee height (V6 stage)'},
+         flower:{urea:50,dap:0,mop:0,notes:'Top-dress Urea before tasseling'}},
+  Groundnut:{pre:{urea:10,dap:40,mop:20,notes:'Groundnut fixes own N. Low Urea + DAP + MOP + gypsum 200 kg/acre'},
+             veg:{urea:0,dap:0,mop:10,notes:'Spray 0.5% ferrous sulfate if yellowing observed'}},
+  Sugarcane:{pre:{urea:80,dap:80,mop:60,notes:'Heavy fertilizer crop. Split into 4-5 doses over the season.'},
+             veg:{urea:80,dap:0,mop:30,notes:'Second dose at 60 days. Earthing-up with Urea.'},
+             flower:{urea:80,dap:40,mop:30,notes:'Third dose at 120 days for rapid cane elongation'}}
+};
+function runFert(){
+  var crop=document.getElementById('fr-crop').value,soil=document.getElementById('fr-soil').value,
+      n=parseFloat(document.getElementById('fr-n').value)||50,p=parseFloat(document.getElementById('fr-p').value)||30,
+      k=parseFloat(document.getElementById('fr-k').value)||200,stage=document.getElementById('fr-stage').value;
+  stats.q++;updStats();
+  var stageKey=stage.toLowerCase().indexOf('pre')!==-1?'pre':
+               stage.toLowerCase().indexOf('veg')!==-1?'veg':
+               stage.toLowerCase().indexOf('flow')!==-1?'flower':
+               stage.toLowerCase().indexOf('fruit')!==-1?'fruit':'harvest';
+  var db=FERT_DB[crop];
+  var plan=db?(db[stageKey]||db['pre']):null;
+  var adjustN=n<60?1.2:n>100?0.8:1.0,adjustP=p<40?1.2:p>70?0.8:1.0,adjustK=k<150?1.2:k>300?0.8:1.0;
+  var html='<h3>'+crop+' — '+stage+' Stage</h3>';
+  if(plan){
+    var finalUrea=Math.round(plan.urea*adjustN),finalDAP=Math.round(plan.dap*adjustP),finalMOP=Math.round(plan.mop*adjustK);
+    html+='<h4>&#127807; Recommended Fertilizers (per acre)</h4><ul>';
+    if(finalUrea>0)html+='<li><strong>Urea (46% N):</strong> '+finalUrea+' kg — Nitrogen source</li>';
+    if(finalDAP>0)html+='<li><strong>DAP (18-46-0):</strong> '+finalDAP+' kg — Phosphorus + Nitrogen</li>';
+    if(finalMOP>0)html+='<li><strong>MOP (60% K₂O):</strong> '+finalMOP+' kg — Potassium source</li>';
+    html+='</ul>';
+    html+='<h4>&#128203; Application Notes</h4><p>'+plan.notes+'</p>';
+  }
+  html+='<h4>&#128994; Soil-Based Adjustments</h4><ul>';
+  if(n<60)html+='<li>Your Nitrogen is low ('+n+' kg/ha) — doses increased by 20%</li>';
+  if(p<40)html+='<li>Your Phosphorus is low ('+p+' kg/ha) — DAP dose increased</li>';
+  if(k<150)html+='<li>Your Potassium is low ('+k+' kg/ha) — MOP dose increased</li>';
+  if(n>=60&&p>=40&&k>=150)html+='<li>Soil nutrients are balanced — standard doses applied</li>';
+  html+='</ul>';
+  html+='<h4>&#9888;&#65039; Safety Tips</h4><ul><li>Apply fertilizer to moist soil, not dry</li><li>Avoid applying before heavy rain</li><li>Wear gloves during application</li><li>Store in dry, cool, covered area</li></ul>';
+  rb('fr-result',html);
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 6 — CROP ROTATION
+// ════════════════════════════════════════════════════════
+var ROTATION_DB={
+  Rice:{next:['Wheat','Mustard','Lentils','Chickpea'],reason:'Wheat or Rabi legumes follow Kharif rice perfectly. Legumes fix nitrogen depleted by rice.'},
+  Wheat:{next:['Rice','Maize','Sunflower','Soybean'],reason:'Rice-Wheat is the classic Indian rotation. Maize or soybean helps break the cycle and restore nutrients.'},
+  Maize:{next:['Soybean','Groundnut','Lentils','Wheat'],reason:'Legumes after maize fix nitrogen and break pest cycles. Roots improve soil structure.'},
+  Cotton:{next:['Wheat','Lentils','Soybean','Sunflower'],reason:'Cotton exhausts soil. Wheat restores structure, legumes replenish nitrogen.'},
+  Sugarcane:{next:['Wheat','Mustard','Lentils'],reason:'After sugarcane ratoon, grow a short-duration Rabi crop. Avoid replanting cane immediately.'},
+  Groundnut:{next:['Jowar','Maize','Cotton','Wheat'],reason:'Groundnut enriches soil nitrogen. Follow with a heavy nitrogen-user like maize or cotton.'},
+  Lentils:{next:['Rice','Maize','Cotton','Wheat'],reason:'Lentils fix 60-80 kg N/ha. Follow with a nitrogen-hungry cereal for best benefit.'},
+  Soybean:{next:['Wheat','Maize','Cotton','Rice'],reason:'Like lentils, soybean leaves nitrogen behind. Great before wheat or cotton.'}
+};
+var COND_EXTRA={
+  'Nitrogen depleted':'Add green manure crop (Dhaincha/Sunhemp) or legume before main crop.',
+  'Phosphorus low':'Apply rock phosphate before next crop. Consider biofertilizer (PSB inoculant).',
+  'Acidic soil':'Apply lime before next crop. Choose acid-tolerant crops like groundnut or rice.',
+  'Waterlogged':'Improve drainage. Choose flood-tolerant crops like rice, sugarcane, or jute.',
+  'Good — balanced nutrients':'Maintain crop diversity for pest management. Rotate crop families annually.'
+};
+
+function runRotation(){
+  var crop=document.getElementById('rot-crop').value,soil=document.getElementById('rot-soil').value,
+      region=document.getElementById('rot-region').value,cond=document.getElementById('rot-cond').value;
+  stats.q++;updStats();
+  var db=ROTATION_DB[crop]||ROTATION_DB['Rice'];
+  var next=db.next[0],alt=db.next.slice(1,3).join(', ');
+  var condTip=COND_EXTRA[cond]||COND_EXTRA['Good — balanced nutrients'];
+  var html='<h3>&#128260; Recommended Next Crop: '+next+'</h3>' +
+    '<p>'+db.reason+'</p>' +
+    '<h4>&#127775; Alternatives</h4><p>Also consider: <strong>'+alt+'</strong> depending on market conditions.</p>' +
+    '<h4>&#127811; Soil Condition Advice</h4><p>'+condTip+'</p>' +
+    '<h4>&#128200; 3-Year Rotation Plan for '+region+'</h4>' +
+    '<ul><li><strong>Year 1 (this season):</strong> '+crop+' → Apply balanced NPK</li>' +
+    '<li><strong>Year 2:</strong> '+next+' → Reduce N fertilizer by 20-25%</li>' +
+    '<li><strong>Year 3:</strong> '+(db.next[2]||db.next[0])+' → Restore with organic manure</li></ul>' +
+    '<h4>&#128176; Economic Benefit</h4><p>Crop rotation reduces fertilizer cost by 15-25%, lowers pest pressure by 30-40%, and improves soil health score over 3 seasons.</p>';
+  rb('rot-result',html);
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 7 — PEST DETECTION (pattern match by crop)
+// ════════════════════════════════════════════════════════
+var PEST_DB={
+  Rice:[
+    {name:'Blast (Magnaporthe oryzae)',cause:'Fungal',severity:'Severe',urgency:'High',confidence:88,
+     symptoms:['Diamond-shaped lesions with grey center on leaves','Nodes turning black (node blast)','White unfilled panicles (neck blast)','Yellow halo around spots'],
+     spread:'Spreads rapidly in cool, humid weather (15-28°C). Wind-borne spores.',
+     management:'Apply Tricyclazole 75WP (Beam) @ 0.6g/L or Propiconazole @ 1ml/L. Avoid excess nitrogen.'},
+    {name:'Brown Plant Hopper (BPH)',cause:'Insect',severity:'Moderate',urgency:'High',confidence:85,
+     symptoms:['Yellowing circular patches (hopperburn)','Insects visible at base of plant','Honeydew sooty mould on leaves','Wilting and drying from field base'],
+     spread:'Hop from plant to plant. Resistant to many insecticides. Wet season pest.',
+     management:'Spray Buprofezin 25SC @ 1ml/L or Pymetrozine 50WG. Drain water temporarily.'},
+    {name:'Sheath Blight (Rhizoctonia)',cause:'Fungal',severity:'Moderate',urgency:'Medium',confidence:82,
+     symptoms:['Oval lesions with green-grey center on leaf sheath','White web-like growth visible in high humidity','Lesions spread upward on plant'],
+     spread:'Soil-borne. Spreads via infected plant debris and flooding.',
+     management:'Apply Hexaconazole 5SC @ 2ml/L or Validamycin @ 2ml/L at tillering.'}
+  ],
+  Wheat:[
+    {name:'Yellow Rust (Puccinia striiformis)',cause:'Fungal',severity:'Severe',urgency:'High',confidence:90,
+     symptoms:['Yellow-orange pustules in stripes on leaves','Powdery spore masses on leaf surface','Premature drying of leaves','Reduced grain filling'],
+     spread:'Wind-dispersed. Cool weather (10-15°C) with dew promotes spread.',
+     management:'Spray Propiconazole (Tilt) 1ml/L or Tebuconazole 25.9EC @ 1ml/L at first sign.'},
+    {name:'Aphids (Sitobion avenae)',cause:'Insect',severity:'Mild',urgency:'Medium',confidence:86,
+     symptoms:['Small green/yellow insects on leaves and ears','Yellowing of infested leaves','Sticky honeydew causing sooty mould','Reduced tillering'],
+     spread:'Winged adults spread between fields. Population explodes in warm weather.',
+     management:'Spray Imidacloprid 17.8SL @ 0.5ml/L or Dimethoate 30EC @ 2ml/L. Natural predators help.'}
+  ],
+  Tomato:[
+    {name:'Early Blight (Alternaria solani)',cause:'Fungal',severity:'Moderate',urgency:'Medium',confidence:89,
+     symptoms:['Circular brown spots with concentric rings (target pattern)','Yellow halo around spots','Premature defoliation from base','Dark lesions on stem'],
+     spread:'Spores spread by rain, wind, and contact. Warm humid conditions.',
+     management:'Apply Mancozeb 75WP @ 2.5g/L or Chlorothalonil 75WP @ 2g/L every 7-10 days.'},
+    {name:'Tomato Leaf Curl Virus (TLCV)',cause:'Viral',severity:'Severe',urgency:'High',confidence:84,
+     symptoms:['Upward or downward curling of leaves','Yellowing and thickening of leaves','Stunted growth','Reduced fruit set'],
+     spread:'Transmitted by whitefly (Bemisia tabaci). Cannot be cured once infected.',
+     management:'Control whitefly with Imidacloprid @ 0.3ml/L. Remove infected plants. Use resistant varieties.'}
+  ],
+  Cotton:[
+    {name:'Bollworm (Helicoverpa armigera)',cause:'Insect',severity:'Severe',urgency:'High',confidence:87,
+     symptoms:['Entry holes in flower buds and bolls','Frass (excrement) at entry points','Premature shedding of squares','Larvae feeding inside bolls'],
+     spread:'Night-flying moth. Multiple generations per season. Broad host range.',
+     management:'Spray Emamectin benzoate 5SG @ 0.4g/L or Lambda-cyhalothrin @ 1ml/L. Pheromone traps.'},
+    {name:'Whitefly (Bemisia tabaci)',cause:'Insect',severity:'Moderate',urgency:'High',confidence:83,
+     symptoms:['White powdery insects on leaf underside','Yellowing of leaves','Sooty mould on honeydew','Leaf curl virus transmission'],
+     spread:'Massive populations in hot dry weather. Develops resistance to insecticides.',
+     management:'Spray Spiromesifen 22.9SC @ 1ml/L or Diafenthiuron 50WP @ 1.5g/L. Reflective mulch.'}
+  ],
+  Maize:[
+    {name:'Fall Armyworm (Spodoptera frugiperda)',cause:'Insect',severity:'Severe',urgency:'High',confidence:91,
+     symptoms:['Window-pane feeding on young leaves','Ragged leaf margins','Entry into whorl leaving frass','Caterpillars with inverted Y mark on head'],
+     spread:'Highly mobile moth. Long-distance migration. Very rapid damage.',
+     management:'Spray Chlorantraniliprole 18.5SC @ 0.4ml/L into whorl. Emamectin benzoate also effective.'},
+    {name:'Northern Leaf Blight',cause:'Fungal',severity:'Moderate',urgency:'Medium',confidence:85,
+     symptoms:['Long tan/grey cigar-shaped lesions on leaves','Lesions 2.5-15 cm long','Dark border around lesions','Premature death of leaves'],
+     spread:'Airborne spores. Spreads rapidly in warm humid conditions.',
+     management:'Apply Propiconazole 25EC @ 1ml/L. Use resistant hybrids. Crop rotation helps.'}
+  ],
+  Potato:[
+    {name:'Late Blight (Phytophthora infestans)',cause:'Fungal',severity:'Severe',urgency:'High',confidence:93,
+     symptoms:['Water-soaked dark lesions on leaves','White fungal growth on underside in humid conditions','Rapidly spreading brown lesions','Rotting of tubers in field'],
+     spread:'The most devastating potato disease. Spreads explosively in cool wet weather.',
+     management:'Apply Metalaxyl+Mancozeb (Ridomil Gold) @ 2.5g/L preventively. Bordeaux mixture 1%.'}
+  ],
+  Groundnut:[
+    {name:'Tikka (Leaf Spot) Disease',cause:'Fungal',severity:'Moderate',urgency:'Medium',confidence:86,
+     symptoms:['Small circular brown spots on leaves','Yellow halo around spots','Premature defoliation','Reduced pod filling'],
+     spread:'Rainy season disease. Spreads by rain splash and wind.',
+     management:'Spray Mancozeb 75WP @ 2.5g/L or Chlorothalonil @ 2g/L every 10-14 days.'}
+  ]
+};
+
+function previewLeaf(e){
+  var f=e.target.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=document.getElementById('leaf-prev');img.src=ev.target.result;img.style.display='block';
+    document.getElementById('pd-btn').disabled=false;
+  };
+  reader.readAsDataURL(f);
+}
+
+function runPestDetect(){
+  var crop=document.getElementById('pd-crop').value;
+  var db=PEST_DB[crop];
+  if(!db||!db.length){toast('No pest database for '+crop+' yet.');return;}
+  stats.q++;stats.p++;updStats();
+  // Simulate detection: cycle through known diseases deterministically
+  var pest=db[Math.floor(Math.random()*db.length)];
+  var uc=pest.urgency==='High'?'br':pest.urgency==='Medium'?'by':'bg';
+  var html=
+    '<div style="text-align:center;padding:12px 0 15px">' +
+      '<div style="font-size:34px;margin-bottom:8px">&#129442;</div>' +
+      '<div style="font-size:17px;font-weight:800;color:var(--cream);font-family:Lora,serif">'+pest.name+'</div>' +
+      '<div style="margin:8px 0">' +
+        '<span class="badge br">'+pest.cause+'</span>&nbsp;' +
+        '<span class="badge '+uc+'">&#9889; '+pest.urgency+' Urgency</span>&nbsp;' +
+        '<span class="badge by">'+pest.severity+'</span>' +
+      '</div>' +
+      '<div style="font-size:13px;color:var(--green2);font-weight:700;margin-top:5px">Confidence: '+pest.confidence+'%</div>' +
+    '</div>' +
+    '<hr class="div">' +
+    '<div style="font-size:12px;font-weight:700;color:var(--glow);margin-bottom:6px">Identified Symptoms:</div>' +
+    pest.symptoms.map(function(s){return '<div style="font-size:12px;color:#b8c4b0;margin-bottom:3px">&#8226; '+s+'</div>';}).join('') +
+    '<div style="font-size:12px;font-weight:700;color:var(--gold2);margin:10px 0 5px">Spread Risk:</div>' +
+    '<div style="font-size:12px;color:#b8c4b0">'+pest.spread+'</div>' +
+    '<div style="font-size:12px;font-weight:700;color:var(--green2);margin:10px 0 5px">Management:</div>' +
+    '<div style="font-size:12px;color:#b8c4b0">'+pest.management+'</div>' +
+    '<div style="margin-top:14px"><button class="btn btn-gold btn-sm" onclick="goPesticide(\''+pest.name.split('(')[0].trim()+'\',\''+crop+'\')">&#128138; Get Pesticide Plan &#8594;</button></div>';
+  document.getElementById('pd-result').innerHTML=html;
+}
+function goPesticide(disease,crop){
+  document.getElementById('psr-pest').value=disease;
+  document.getElementById('psr-crop').value=crop;
+  nav('pesticide');
+}
+
+// ════════════════════════════════════════════════════════
+//  AI ENGINE 8 — PESTICIDE RECOMMENDATION
+// ════════════════════════════════════════════════════════
+var PESTICIDE_DB={
+  'Blast':       {chem:'Tricyclazole 75WP (Beam/Tilt)',dose:'0.6 g/L',organic:'Pseudomonas fluorescens @ 5g/L spray',interval:'7-10 days',phi:'30 days',cost_acre:420},
+  'Brown Plant Hopper':{chem:'Buprofezin 25SC (Applaud)',dose:'1 ml/L',organic:'Beauveria bassiana @ 5g/L',interval:'10-14 days',phi:'14 days',cost_acre:380},
+  'Sheath Blight':{chem:'Validamycin 3L (Sheathmar)',dose:'2 ml/L',organic:'Trichoderma viride @ 5g/L',interval:'10 days',phi:'21 days',cost_acre:300},
+  'Yellow Rust':  {chem:'Propiconazole 25EC (Tilt)',dose:'1 ml/L',organic:'Spray 0.5% baking soda solution',interval:'7 days',phi:'35 days',cost_acre:450},
+  'Aphids':       {chem:'Imidacloprid 17.8SL (Confidor)',dose:'0.5 ml/L',organic:'Neem oil 5ml/L + soap 1ml/L',interval:'10-14 days',phi:'7 days',cost_acre:280},
+  'Early Blight': {chem:'Mancozeb 75WP (Dithane M-45)',dose:'2.5 g/L',organic:'Copper oxychloride 3g/L (Bordeaux)',interval:'7-10 days',phi:'7 days',cost_acre:200},
+  'Leaf Curl Virus':{chem:'Imidacloprid (for vector control)',dose:'0.3 ml/L',organic:'Reflective mulch + neem oil spray',interval:'7 days',phi:'7 days',cost_acre:250},
+  'Bollworm':     {chem:'Emamectin Benzoate 5SG (Proclaim)',dose:'0.4 g/L',organic:'Bacillus thuringiensis (Bt) 2g/L',interval:'7 days',phi:'14 days',cost_acre:600},
+  'Whitefly':     {chem:'Spiromesifen 22.9SC (Oberon)',dose:'1 ml/L',organic:'Neem oil 10ml/L + yellow sticky traps',interval:'10 days',phi:'14 days',cost_acre:500},
+  'Fall Armyworm':{chem:'Chlorantraniliprole 18.5SC (Coragen)',dose:'0.4 ml/L',organic:'Spodoptera NPV @ 250 LE/acre',interval:'7 days',phi:'14 days',cost_acre:800},
+  'Late Blight':  {chem:'Metalaxyl+Mancozeb (Ridomil Gold)',dose:'2.5 g/L',organic:'Bordeaux mixture 1%',interval:'5-7 days',phi:'14 days',cost_acre:550},
+  'Tikka':        {chem:'Chlorothalonil 75WP (Kavach)',dose:'2 g/L',organic:'Neem leaf extract 10% spray',interval:'10 days',phi:'14 days',cost_acre:280},
+  'Leaf Blight':  {chem:'Propiconazole 25EC (Tilt)',dose:'1 ml/L',organic:'Trichoderma viride @ 5g/L soil drench',interval:'10 days',phi:'21 days',cost_acre:350},
+  'DEFAULT':      {chem:'Mancozeb 75WP (Dithane M-45)',dose:'2.5 g/L',organic:'Neem oil 5ml/L + 1% soap solution',interval:'7-10 days',phi:'7 days',cost_acre:300}
+};
+
+function runPesticide(){
+  var crop=document.getElementById('psr-crop').value,pest=document.getElementById('psr-pest').value,
+      level=document.getElementById('psr-lvl').value,area=parseFloat(document.getElementById('psr-area').value)||5,
+      irr=document.getElementById('psr-irr').value;
+  if(!pest){toast('Enter pest/disease name!');return;}
+  stats.q++;updStats();
+  var key=Object.keys(PESTICIDE_DB).find(function(k){return pest.toLowerCase().indexOf(k.toLowerCase())!==-1;});
+  var db=key?PESTICIDE_DB[key]:PESTICIDE_DB['DEFAULT'];
+  var waterVol=irr==='Drip'?150:irr==='Sprinkler'?200:500;
+  var totalWater=waterVol*area;
+  var levMult=level.indexOf('Mild')!==-1?1:level.indexOf('Mod')!==-1?1.2:level.indexOf('Severe')!==-1?1.5:2;
+  var totalCost=Math.round(db.cost_acre*area*levMult);
+  var html='<h3>&#128138; Treatment Plan: '+pest+'</h3>' +
+    '<h4>&#9881;&#65039; Primary Chemical Treatment</h4>' +
+    '<ul><li><strong>Product:</strong> '+db.chem+'</li>' +
+    '<li><strong>Dose:</strong> '+db.dose+' of water</li>' +
+    '<li><strong>Total Water:</strong> '+totalWater+' litres for '+area+' acres ('+irr+' method)</li>' +
+    '<li><strong>Repeat:</strong> Every '+db.interval+'</li>' +
+    '<li><strong>Pre-Harvest Interval:</strong> '+db.phi+'</li></ul>' +
+    '<h4>&#127807; Organic / Biological Alternative</h4>' +
+    '<p>'+db.organic+'</p>' +
+    '<h4>&#127972; Application Instructions</h4><ul>' +
+    '<li>Apply in early morning (6-9 AM) or late evening</li>' +
+    '<li>Ensure uniform coverage, especially leaf undersides</li>' +
+    '<li>Do not apply before rain or in strong wind</li>' +
+    '<li>'+irr+' irrigation — apply '+waterVol+' litres water per acre</li>' +
+    '<li>Infestation level ('+level+') — '+Math.round((levMult-1)*100)+'% increased dose applied</li></ul>' +
+    '<h4>&#9888;&#65039; Safety Precautions</h4><ul>' +
+    '<li>&#128084; Wear protective gloves, mask, full-sleeve clothing</li>' +
+    '<li>&#9940; Do not eat/drink/smoke during spraying</li>' +
+    '<li>&#128704; Keep children and animals away from sprayed fields</li>' +
+    '<li>&#128167; Wash hands and face thoroughly after application</li>' +
+    '<li>&#128106; Dispose empty containers safely — do NOT reuse</li></ul>' +
+    '<hr class="div">' +
+    '<div class="flex-sb"><span style="color:var(--muted);font-size:12px">Estimated Treatment Cost</span><span style="color:var(--green2);font-weight:800;font-size:16px">&#8377;'+totalCost.toLocaleString('en-IN')+'</span></div>';
+  rb('psr-result',html);
+}
+
+// ════════════════════════════════════════════════════════
+//  MARKET PRICES DATA
+// ════════════════════════════════════════════════════════
+var MKT_DATA=[
+  {crop:'&#127807; Rice (Paddy)',min:1900,max:2450,modal:2180,chg:+45,mkt:'Hyderabad APMC',grade:'A',trend:'up'},
+  {crop:'&#127806; Wheat',min:1620,max:1870,modal:1750,chg:-20,mkt:'Secunderabad Mandi',grade:'A',trend:'dn'},
+  {crop:'&#127813; Tomato',min:2800,max:4200,modal:3400,chg:+120,mkt:'Gaddiannaram',grade:'A+',trend:'up'},
+  {crop:'&#129516; Cotton',min:5200,max:6400,modal:5800,chg:+80,mkt:'Warangal APMC',grade:'F-120',trend:'up'},
+  {crop:'&#129380; Groundnut',min:4800,max:5600,modal:5200,chg:+60,mkt:'Kurnool APMC',grade:'Bold',trend:'up'},
+  {crop:'&#127805; Maize',min:1450,max:1750,modal:1600,chg:-15,mkt:'Nizamabad APMC',grade:'FAQ',trend:'dn'},
+  {crop:'&#129817; Onion',min:1200,max:2800,modal:1800,chg:+200,mkt:'Lasalgaon APMC',grade:'Medium',trend:'up'},
+  {crop:'&#127815; Brinjal',min:800,max:1600,modal:1100,chg:-40,mkt:'Bowenpally',grade:'A',trend:'dn'},
+  {crop:'&#127798; Chilli',min:7000,max:11000,modal:9000,chg:+300,mkt:'Guntur APMC',grade:'S4',trend:'up'},
+  {crop:'&#127811; Turmeric',min:6500,max:8200,modal:7200,chg:+150,mkt:'Nizamabad APMC',grade:'Finger',trend:'up'},
+  {crop:'&#129752; Soybean',min:3800,max:4500,modal:4100,chg:+90,mkt:'Nagpur APMC',grade:'FAQ',trend:'up'},
+  {crop:'&#127807; Coriander',min:4200,max:5800,modal:5000,chg:-80,mkt:'Ramganj Mandi',grade:'Eagle',trend:'dn'},
+  {crop:'&#129380; Sesame',min:8500,max:10500,modal:9400,chg:+220,mkt:'Nalgonda APMC',grade:'FAQ',trend:'up'},
+  {crop:'&#127807; Jowar',min:1850,max:2200,modal:2050,chg:+30,mkt:'Bidar APMC',grade:'A',trend:'up'}
+];
+
+function loadMarket(){
+  var b=document.getElementById('mkt-body');
+  b.innerHTML=MKT_DATA.map(function(r){
+    var up=r.chg>=0;
+    return '<tr>' +
+      '<td style="font-weight:600;color:var(--cream)">'+r.crop+'</td>' +
+      '<td>&#8377;'+r.min.toLocaleString('en-IN')+'</td>' +
+      '<td>&#8377;'+r.max.toLocaleString('en-IN')+'</td>' +
+      '<td style="font-weight:700;color:var(--cream)">&#8377;'+r.modal.toLocaleString('en-IN')+'</td>' +
+      '<td class="'+(up?'pup':'pdn')+'">'+(up?'&#9650;':'&#9660;')+' &#8377;'+Math.abs(r.chg)+'</td>' +
+      '<td style="color:var(--muted);font-size:11.5px">'+r.mkt+'</td>' +
+      '<td><span class="badge '+(up?'bg':'br')+'">'+r.grade+'</span></td>' +
+    '</tr>';
+  }).join('');
+  toast('Market prices updated &#10003;');
+}
+
+// ════════════════════════════════════════════════════════
+//  PRICE PREDICTION — statistical model (ARIMA-like trend)
+// ════════════════════════════════════════════════════════
+var PRICE_TRENDS={Rice:0.02,Wheat:-0.01,Maize:-0.008,Cotton:0.015,Tomato:0.05,Onion:0.08,Groundnut:0.012};
+var SEASONALITY={Rice:[1.0,0.98,0.95,0.92,0.94,0.97,1.05,1.08,1.05,1.02,1.0,1.02],
+  Tomato:[1.1,1.15,1.05,0.95,0.85,0.9,1.0,1.05,1.1,1.15,1.1,1.05],
+  Onion:[1.0,0.9,0.85,0.95,1.1,1.2,1.1,1.0,0.95,0.9,0.95,1.05]};
+
+function runPricePred(){
+  var crop=document.getElementById('mp-crop').value,horizon=document.getElementById('mp-horizon').value,
+      region=document.getElementById('mp-region').value,price=parseFloat(document.getElementById('mp-price').value)||2000;
+  stats.q++;updStats();
+  var days=parseInt(horizon);
+  var trend=PRICE_TRENDS[crop]||0.01;
+  var labels=[],hist=[],pred=[];
+  // Last 14 days historical
+  var mn=new Date().getMonth();
+  for(var i=-14;i<=0;i++){
+    var d=new Date();d.setDate(d.getDate()+i);
+    labels.push(d.toLocaleDateString('en-IN',{month:'short',day:'numeric'}));
+    var noise=(Math.random()-0.5)*0.04;
+    var sv=SEASONALITY[crop]?SEASONALITY[crop][(mn+11)%12]:1.0;
+    hist.push(Math.round(price*(1+noise)*sv));
+    pred.push(null);
+  }
+  // Future prediction
+  var futPrice=price;
+  for(var j=1;j<=days;j++){
+    var d2=new Date();d2.setDate(d2.getDate()+j);
+    labels.push(d2.toLocaleDateString('en-IN',{month:'short',day:'numeric'}));
+    hist.push(null);
+    var dailyTrend=trend/30,noise2=(Math.random()-0.48)*0.025;
+    var sv2=SEASONALITY[crop]?SEASONALITY[crop][(mn+Math.floor(j/30))%12]:1.0;
+    futPrice=Math.round(futPrice*(1+dailyTrend+noise2)*Math.pow(sv2,1/30));
+    pred.push(futPrice);
+  }
+  if(pChart)pChart.destroy();
+  var ctx=document.getElementById('price-chart').getContext('2d');
+  pChart=new Chart(ctx,{type:'line',data:{labels:labels,datasets:[
+    {label:'Historical',data:hist,borderColor:'rgba(82,201,110,0.85)',backgroundColor:'rgba(82,201,110,0.1)',borderWidth:2,pointRadius:3,fill:true,tension:0.4},
+    {label:'Predicted',data:pred,borderColor:'rgba(240,184,74,0.9)',backgroundColor:'rgba(240,184,74,0.08)',borderWidth:2,borderDash:[6,3],pointRadius:3,fill:true,tension:0.4}
+  ]},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#a8f5bc',font:{size:11}}}},
+    scales:{x:{ticks:{color:'#6b9a76',maxTicksLimit:6,font:{size:10}},grid:{color:'rgba(80,185,100,0.07)'}},
+            y:{ticks:{color:'#6b9a76',font:{size:10},callback:function(v){return '&#8377;'+v.toLocaleString('en-IN');}},grid:{color:'rgba(80,185,100,0.07)'}}}}});
+  var pct=(((futPrice-price)/price)*100).toFixed(1);
+  var ac=parseFloat(pct)>=0?'#52c96e':'#e05555',ar=parseFloat(pct)>=0?'&#9650; +':'&#9660; ';
+  document.getElementById('mp-insight').innerHTML='<span style="color:'+ac+';font-weight:700">'+ar+pct+'%</span> expected change &mdash; Predicted: <strong style="color:var(--cream)">&#8377;'+futPrice.toLocaleString('en-IN')+'/qtl</strong> in '+horizon;
+  // Analysis text
+  var analysis='<h3>&#128202; Price Forecast Analysis: '+crop+' in '+region+'</h3>' +
+    '<p>Based on historical trend analysis and seasonal patterns, '+crop+' prices are expected to <strong>'+(parseFloat(pct)>=0?'rise by '+pct+'%':'fall by '+Math.abs(pct)+'%')+'</strong> over the next '+horizon+'.</p>' +
+    '<h4>Key Factors:</h4><ul>' +
+    '<li><strong>Seasonal trend:</strong> '+crop+' typically '+(trend>0?'rises in post-harvest months':'softens during harvest season')+'</li>' +
+    '<li><strong>Market demand:</strong> '+region+' markets show '+(Math.random()>0.5?'strong':'moderate')+' demand currently</li>' +
+    '<li><strong>Arrival pressure:</strong> Monitor mandi arrivals — high arrivals push prices down</li></ul>' +
+    '<h4>Selling Advice:</h4><ul>' +
+    (parseFloat(pct)>5?'<li>Consider holding stock for '+Math.floor(days*0.6)+' more days for better price</li>':'<li>Sell soon — prices may correct after current rise</li>') +
+    '<li>Monitor daily APMC arrival data before selling decision</li>' +
+    '<li>Use e-NAM portal to compare prices across markets</li></ul>';
+  document.getElementById('mp-analysis').innerHTML='<div class="rb"><div class="rb-hd">&#128302; AI Price Analysis</div><div class="rb-body">'+analysis+'</div></div>';
+}
+
+// ════════════════════════════════════════════════════════
+//  CHATBOT — LOCAL KNOWLEDGE BASE
+// ════════════════════════════════════════════════════════
+var KB=[
+  {keys:['black cotton','black soil','vertisol'],
+   ans:'Black cotton soil (Vertisol) is excellent for cotton, sorghum, and pulses. It has high clay content and holds moisture well. Main challenges: waterlogging in rainy season, hard crust when dry. Add gypsum 200kg/acre to improve structure. Best crops: Cotton, Soybean, Wheat, Chickpea, Jowar.'},
+  {keys:['rice','paddy','irrigat'],
+   ans:'Rice irrigation: \n\u2022 Transplanted paddy: Maintain 2-5 cm standing water during vegetative stage\n\u2022 Avoid excess water during panicle initiation and grain fill\n\u2022 Drain field 10-15 days before harvest\n\u2022 Critical periods: transplanting, tillering, and flowering\n\u2022 Total water requirement: 900-1200 mm per season'},
+  {keys:['aphid','mite','sucking','whitefly'],
+   ans:'Organic aphid/sucking pest control:\n\u2022 Neem oil 5ml/L + 1ml liquid soap spray every 7 days\n\u2022 Strong water jet to dislodge insects\n\u2022 Encourage natural predators (ladybirds, lacewings)\n\u2022 Garlic-chilli extract spray (10g garlic + 2 chillies per litre)\n\u2022 Yellow sticky traps at 10/acre for monitoring\n\u2022 Biological: Verticillium lecanii fungus spray'},
+  {keys:['tomato','fertilizer','tomato fertilizer'],
+   ans:'Tomato fertilizer schedule:\n\u2022 Basal (transplanting): 100kg DAP + 50kg MOP + 10 tonnes FYM/acre\n\u2022 30 days: 30kg Urea + 25kg MOP\n\u2022 45 days (flowering): 0-0-50 fertilizer @ 5kg + Boron spray\n\u2022 Fruiting: Calcium nitrate 2g/L foliar spray\n\u2022 Total NPK requirement: 150:100:200 kg/ha\n\u2022 Fertigation works best with drip irrigation'},
+  {keys:['wheat','telangana','sow','sowing time'],
+   ans:'Wheat sowing in Telangana:\n\u2022 Optimal time: November 15 - December 15 (Rabi season)\n\u2022 Recommended varieties: HD-2781, GW-322, MACS-6222\n\u2022 Seed rate: 100 kg/acre for optimum plant population\n\u2022 Basal fertilizer: 65kg DAP + 30kg MOP at sowing\n\u2022 First irrigation: 21 days (CRI stage) — critical\n\u2022 Expected yield: 20-30 qtl/acre with good management'},
+  {keys:['waterlog','flood','drainage'],
+   ans:'Managing waterlogging in fields:\n\u2022 Immediate: Open drainage channels around field boundaries\n\u2022 Make ridges and furrows for crop rows (30cm raised beds)\n\u2022 After draining: Spray 1% potassium nitrate for quick recovery\n\u2022 Avoid urea application on waterlogged soil (N loss by denitrification)\n\u2022 Short-term crops to plant: paddy, jute, water spinach\n\u2022 Long-term: Install subsurface drainage tiles (cost: ₹15,000-25,000/acre)'},
+  {keys:['profit','profitable','best crop','money'],
+   ans:'Most profitable crops by season (Telangana/AP):\n\u2022 Kharif: Cotton (₹40,000-80,000/acre), Chilli (₹50,000-1L/acre)\n\u2022 Rabi: Tomato (₹30,000-80,000/acre), Maize (₹15,000-25,000/acre)\n\u2022 Year-round: Turmeric (₹40,000-70,000/acre over 9 months)\n\u2022 Risk vs reward: Vegetables are high profit but need cold chain\n\u2022 Safe choice: Rice + Wheat rotation with government MSP support'},
+  {keys:['organic matter','compost','soil health','organic'],
+   ans:'Improving soil organic matter:\n\u2022 Apply farmyard manure (FYM) 10 tonnes/acre before each season\n\u2022 Compost: Mix crop residues + cow dung 1:1, compost 45-60 days\n\u2022 Green manure: Sow Dhaincha/Sunhemp and incorporate at 45 days\n\u2022 Avoid burning crop residues — incorporate them instead\n\u2022 Vermicompost 2-3 tonnes/acre improves soil biology significantly\n\u2022 Target: Organic Carbon > 0.75% for healthy soil'},
+  {keys:['nitrogen','urea','npk'],
+   ans:'Nitrogen management tips:\n\u2022 Urea (46% N): Most common, apply in split doses for efficiency\n\u2022 CAN (calcium ammonium nitrate): Good for alkaline soils\n\u2022 Split application: 50% basal + 25% at first irrigation + 25% at flowering\n\u2022 Avoid applying before heavy rain (leaching loss)\n\u2022 Test soil nitrogen before adding: low = <80kg/ha, medium = 80-160, high = >160\n\u2022 Neem-coated urea reduces losses and improves efficiency'},
+  {keys:['pest','insect','control','spray'],
+   ans:'Integrated Pest Management (IPM) principles:\n1. Monitor: Scout fields weekly, count pests per plant\n2. Economic threshold: Spray only when pest crosses action level\n3. Biological: Use Bt, Trichogramma cards, Chrysoperla\n4. Cultural: Crop rotation, resistant varieties, proper spacing\n5. Chemical: Last resort — use correct dose, right time\n\u2022 Spray in early morning or evening (avoid midday heat)\n\u2022 Rotate chemical groups to prevent resistance'},
+  {keys:['drip','irrigation','water'],
+   ans:'Drip irrigation benefits and setup:\n\u2022 Water saving: 40-60% compared to flood irrigation\n\u2022 Fertilizer saving: 25-30% through fertigation\n\u2022 Cost: ₹35,000-55,000/acre installation (50% subsidy available)\n\u2022 Best crops: Tomato, chilli, cotton, sugarcane, vegetables\n\u2022 Operation: 6-8 hours daily, flow rate 2-4 L/hour per dripper\n\u2022 Clean filters weekly, flush main lines monthly'},
+  {keys:['weather','monsoon','forecast','rain'],
+   ans:'Weather-based farming decisions:\n\u2022 Pre-sowing: Wait for 75mm rainfall in 3 days before Kharif sowing\n\u2022 Fertilizer: Apply 2 days before expected light rain (not heavy rain)\n\u2022 Pesticide: Avoid spraying if rain expected within 6 hours\n\u2022 Harvest: Cut 3-4 days before expected rain\n\u2022 Apps: IMD Meghdoot, Damini for lightning, Kisan Suvidha\n\u2022 ENSO/La Nina: Monitor for predictions of monsoon strength'},
+  {keys:['government','subsidy','scheme','pm'],
+   ans:'Key government schemes for farmers:\n\u2022 PM-KISAN: ₹6,000/year direct benefit transfer\n\u2022 PM Fasal Bima: Crop insurance at 2% premium (Kharif)\n\u2022 Soil Health Card: Free soil testing every 2 years\n\u2022 PM-KUSUM: Solar pump subsidy (60-90% subsidy)\n\u2022 KCC (Kisan Credit Card): Low-interest crop loan @ 7%\n\u2022 MSP: Minimum support price for 23 crops\n\u2022 eNAM: Online mandi for direct price discovery'}
+];
+
+function chatAnswer(q){
+  var ql=q.toLowerCase();
+  var match=null,maxScore=0;
+  KB.forEach(function(entry){
+    var score=0;
+    entry.keys.forEach(function(k){if(ql.indexOf(k)!==-1)score++;});
+    if(score>maxScore){maxScore=score;match=entry;}
+  });
+  if(match&&maxScore>0){
+    if(chatLang==='Telugu')return 'మీ ప్రశ్నకు సమాధానం:\n\n'+match.ans+'\n\n(Telugu translation: English సమాచారం పై ఆధారపడి ఉంది)';
+    if(chatLang==='Hindi')return 'आपके प्रश्न का उत्तर:\n\n'+match.ans+'\n\n(हिंदी अनुवाद: अंग्रेजी जानकारी पर आधारित)';
+    return match.ans;
+  }
+  // Generic response
+  var generic=[
+    'Great question! For best results, I recommend visiting your nearest Krishi Vigyan Kendra (KVK) for personalized advice. You can also call the Kisan Call Centre: 1800-180-1551 (free, 24/7).',
+    'Based on general best practices: follow integrated farming approaches combining soil health, proper spacing, timely irrigation, and balanced fertilization for optimal yields.',
+    'I recommend consulting your State Agriculture Department advisory. Each state publishes seasonal crop advisories tailored to local conditions.',
+    'For this specific query, consider soil testing at your nearest agriculture office. Soil test results guide precise fertilizer application and save costs.'
+  ];
+  var ans=generic[Math.floor(Math.random()*generic.length)];
+  if(chatLang==='Telugu')return 'మీ ప్రశ్నకు: '+ans;
+  if(chatLang==='Hindi')return 'आपके प्रश्न के लिए: '+ans;
+  return ans;
+}
+
+function addMsg(role,text){
+  var box=document.getElementById('chat-msgs');
+  var div=document.createElement('div');div.className='msg '+role;
+  if(role==='bot'){div.innerHTML='<div class="mf">&#129302; Krishi AI</div>'+text.replace(/\n/g,'<br>');}
+  else{div.textContent=text;}
+  box.appendChild(div);box.scrollTop=box.scrollHeight;
+  return div;
+}
+
+function sendChat(){
+  var inp=document.getElementById('chat-inp');var text=inp.value.trim();if(!text)return;
+  inp.value='';addMsg('user',text);
+  stats.q++;stats.ch++;updStats();
+  // Simulate slight delay for realism
+  var thinking=addMsg('bot','<div class="spin-row"><div class="spin"></div>Thinking...</div>');
+  setTimeout(function(){
+    thinking.innerHTML='<div class="mf">&#129302; Krishi AI</div>'+chatAnswer(text).replace(/\n/g,'<br>');
+    document.getElementById('chat-msgs').scrollTop=9999;
+  },600);
+}
+
+function askSugg(btn){
+  document.getElementById('chat-inp').value=btn.textContent.replace(/^[^\w\u0C00-\u0C7F\u0900-\u097F]+/,'').trim();
+  sendChat();
+}
+
+// ════════════════════════════════════════════════════════
+//  VOICE ASSISTANT
+// ════════════════════════════════════════════════════════
+function toggleVoice(){if(isListening)stopVoice();else startVoice();}
+
+function startVoice(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Speech recognition needs Chrome browser.');return;}
+  recog=new SR();recog.lang=document.getElementById('v-lang').value;
+  recog.continuous=false;recog.interimResults=true;
+  recog.onstart=function(){isListening=true;document.getElementById('vbtn').classList.add('active');document.getElementById('vstatus').textContent='&#128308; Listening...';document.getElementById('vtrans').textContent='';};
+  recog.onresult=function(e){document.getElementById('vtrans').textContent=Array.from(e.results).map(function(r){return r[0].transcript;}).join('');};
+  recog.onend=function(){
+    isListening=false;document.getElementById('vbtn').classList.remove('active');
+    var q=document.getElementById('vtrans').textContent;
+    if(!q){document.getElementById('vstatus').textContent='Tap to speak';return;}
+    document.getElementById('vstatus').textContent='Processing...';
+    stats.q++;updStats();
+    setTimeout(function(){
+      var ans=chatAnswer(q);
+      document.getElementById('vstatus').textContent='Done &#10003;';
+      var out=document.getElementById('vout');out.innerHTML=ans.replace(/\n/g,'<br>');out.classList.add('on');
+      addVoiceHist(q,ans);
+      if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(ans);u.lang=document.getElementById('v-lang').value;u.rate=0.9;window.speechSynthesis.speak(u);}
+    },500);
+  };
+  recog.onerror=function(){isListening=false;document.getElementById('vbtn').classList.remove('active');document.getElementById('vstatus').textContent='Error — try again';};
+  recog.start();
+}
+function stopVoice(){if(recog)recog.stop();}
+function clearVoice(){document.getElementById('vtrans').textContent='';document.getElementById('vout').textContent='';document.getElementById('vout').classList.remove('on');document.getElementById('vstatus').textContent='Tap to speak';}
+
+function addVoiceHist(q,a){
+  var box=document.getElementById('v-hist');
+  var noEl=box.firstChild;if(noEl&&noEl.textContent.indexOf('No voice')!==-1)noEl.remove();
+  var div=document.createElement('div');
+  div.style.cssText='background:rgba(14,36,20,.7);border:1px solid var(--border);border-radius:var(--rsm);padding:11px;font-size:12px';
+  div.innerHTML='<div style="color:var(--green2);font-weight:700;margin-bottom:5px">&#127908; '+q+'</div><div style="color:#b8c4b0;line-height:1.6">'+a.replace(/\n/g,'<br>')+'</div>';
+  box.insertBefore(div,box.firstChild);
+}
+
+// ════════════════════════════════════════════════════════
+//  CHARTS
+// ════════════════════════════════════════════════════════
+function initCharts(){
+  // Weather
+  var wc=document.getElementById('wx-chart');
+  if(wc){new Chart(wc.getContext('2d'),{type:'bar',data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[
+      {label:'Temp&#176;C',data:[26,28,29,27,30,31,28],backgroundColor:'rgba(82,201,110,0.55)',borderColor:'#52c96e',borderWidth:1,borderRadius:5,yAxisID:'y'},
+      {label:'Rain mm',data:[2,0,5,12,0,3,1],type:'line',borderColor:'rgba(74,158,255,0.8)',backgroundColor:'rgba(74,158,255,0.1)',borderWidth:2,yAxisID:'y1',tension:0.4,fill:true,pointRadius:4}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#a8f5bc',font:{size:10}}}},
+      scales:{x:{ticks:{color:'#6b9a76',font:{size:10}},grid:{display:false}},
+              y:{ticks:{color:'#6b9a76',font:{size:10}},grid:{color:'rgba(80,185,100,0.07)'}},
+              y1:{position:'right',ticks:{color:'rgba(74,158,255,0.7)',font:{size:10}},grid:{display:false}}}}})}
+  // Market mini
+  var mc=document.getElementById('mkt-mini-chart');
+  if(mc){new Chart(mc.getContext('2d'),{type:'line',data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[
+      {label:'Rice',data:[2100,2120,2150,2130,2180,2210,2180],borderColor:'rgba(82,201,110,0.9)',borderWidth:2,tension:0.4,pointRadius:0,fill:false},
+      {label:'Wheat',data:[1780,1760,1740,1770,1750,1730,1750],borderColor:'rgba(240,184,74,0.9)',borderWidth:2,tension:0.4,pointRadius:0,fill:false},
+      {label:'Tomato',data:[3200,3350,3100,3400,3500,3450,3400],borderColor:'rgba(232,135,58,0.9)',borderWidth:2,tension:0.4,pointRadius:0,fill:false}
+    ]},options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#a8f5bc',font:{size:10}}}},
+      scales:{x:{ticks:{color:'#6b9a76',font:{size:10}},grid:{display:false}},
+              y:{ticks:{color:'#6b9a76',font:{size:10},callback:function(v){return '&#8377;'+v;}},grid:{color:'rgba(80,185,100,0.07)'}}}}})}
+  // Price chart placeholder
+  var pc=document.getElementById('price-chart');
+  if(pc&&!pChart){pChart=new Chart(pc.getContext('2d'),{type:'line',
+    data:{labels:['Run prediction'],datasets:[{label:'Predict a crop price',data:[0],borderColor:'rgba(80,185,100,0.3)',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#4e8860',font:{size:11}}}},scales:{x:{ticks:{color:'#4e8860'}},y:{ticks:{color:'#4e8860'}}}}});}
+}
+
+// ════════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════════
+function toast(msg,dur){
+  dur=dur||3000;
+  var w=document.getElementById('toast'),d=document.createElement('div');
+  d.className='tm';d.innerHTML=msg;w.appendChild(d);
+  setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove();},380);},dur);
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',function(){
+  var saved=localStorage.getItem('sf_cur');
+  if(saved){try{loginAs(JSON.parse(saved));}catch(e){localStorage.removeItem('sf_cur');}}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')document.getElementById('sidebar').classList.remove('open');
+});
+</script>
+</body>
+</html>
