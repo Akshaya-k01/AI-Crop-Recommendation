@@ -296,7 +296,7 @@ The goal is to provide an accessible digital farming assistant through a single 
 
 ### Akshaya Keshampet
 
-**T Graduate | Aspiring Software Developer | AI/ML & Full-Stack Development | Python • React • Flask **
+**IT Graduate | Aspiring Software Developer | AI/ML & Full-Stack Development | Python • React • Flask **
 
 Interested in building practical software applications using **Python, JavaScript, AI/ML, and web technologies**.
 
